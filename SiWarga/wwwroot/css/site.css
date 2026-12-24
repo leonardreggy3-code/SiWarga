@@ -6057,3 +6057,46 @@ h2 {
   }
 }
 
+
+.admin-cash-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.55rem; }
+.admin-cash-intro .resident-main__title { margin-bottom: 0.1rem; font-size: clamp(1.35rem, 1.8vw, 1.7rem); }
+.admin-cash-intro p { margin: 0; color: #53647a; font-size: 0.8rem; }
+.admin-cash-add-button { min-height: 2.2rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex: 0 0 auto; padding: 0.45rem 0.8rem; border: 1px solid #087548; border-radius: 0.35rem; background: #087548; color: #fff; cursor: pointer; font: inherit; font-size: 0.72rem; font-weight: 700; }
+.admin-cash-add-button > span { font-size: 1rem; line-height: 1; }
+.admin-cash-add-button:hover { background: #07563a; }
+.admin-cash-add-button:focus-visible, .admin-cash-tab:focus-visible { outline: 3px solid #72b7ed; outline-offset: 2px; }
+.admin-cash-feedback, .admin-cash-preview-note { margin: 0.55rem 0; color: #687789; font-size: 0.68rem; line-height: 1.45; }
+.admin-cash-panel { padding: 0.7rem 0.75rem 0.75rem; border: 1px solid #e0e7ee; border-radius: 0.7rem; background: #fff; }
+.admin-cash-tabs { display: flex; gap: 0.35rem; margin: 0 0 0.65rem; }
+.admin-cash-tab { min-height: 2rem; padding: 0.4rem 0.8rem; border: 1px solid #e0e7ee; border-radius: 0.35rem; background: #f5f7f9; color: #263244; cursor: pointer; font: inherit; font-size: 0.68rem; }
+.admin-cash-tab.is-active { border-color: #087548; background: #087548; color: #fff; font-weight: 700; }
+.admin-cash-table-wrap { overflow-x: auto; border: 1px solid #e0e7ee; border-radius: 0.45rem; }
+.admin-cash-table { width: 100%; min-width: 34rem; border-collapse: collapse; color: #263244; font-size: 0.68rem; text-align: left; }
+.admin-cash-table th, .admin-cash-table td { height: 3.05rem; padding: 0.55rem 0.6rem; border-right: 1px solid #e0e7ee; border-bottom: 1px solid #e0e7ee; vertical-align: middle; }
+.admin-cash-table th:last-child, .admin-cash-table td:last-child { border-right: 0; }
+.admin-cash-table thead th { height: 2.1rem; background: #edf2f6; color: #17212f; font-size: 0.65rem; font-weight: 700; }
+.admin-cash-table thead th:first-child { width: 6.2rem; }
+.admin-cash-table thead th:nth-child(2) { width: 7rem; }
+.admin-cash-table thead th:last-child { width: 7rem; text-align: right; }
+.admin-cash-table tbody tr:nth-child(even) { background: #f7f9fb; }
+.admin-cash-table tbody tr:last-child th, .admin-cash-table tbody tr:last-child td { border-bottom: 0; }
+.admin-cash-table tbody th { font-weight: 500; }
+.admin-cash-table tbody tr[hidden] { display: none !important; }
+.admin-cash-category { font-weight: 600; }
+.admin-cash-category--income, .admin-cash-amount { color: #087548; }
+.admin-cash-category--expense { color: #c5222b; }
+.admin-cash-amount { font-weight: 700; text-align: right; white-space: nowrap; }
+@media (max-width: 42rem) {
+  .admin-cash-intro { align-items: stretch; flex-direction: column; gap: 0.65rem; }
+  .admin-cash-add-button { align-self: flex-start; }
+  .admin-cash-tabs { overflow-x: auto; }
+  .admin-cash-tab { flex: 0 0 auto; }
+  .admin-cash-table-wrap { overflow: visible; border: 0; }
+  .admin-cash-table { min-width: 0; display: block; }
+  .admin-cash-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
+  .admin-cash-table tbody { display: grid; gap: 0.45rem; }
+  .admin-cash-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid #e0e7ee; border-radius: 0.45rem; }
+  .admin-cash-table tbody th, .admin-cash-table tbody td { min-width: 0; min-height: 2.8rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.2rem; padding: 0.45rem; border-right: 0; border-bottom: 1px solid #e0e7ee; overflow-wrap: anywhere; text-align: left; }
+  .admin-cash-table tbody th::before, .admin-cash-table tbody td::before { color: #718096; content: attr(data-label); font-size: 0.58rem; font-weight: 700; }
+  .admin-cash-table tbody tr > *:last-child { border-bottom: 0; text-align: left; }
+}

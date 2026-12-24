@@ -1,0 +1,53 @@
+@model SiWarga.Models.AdminCashbookViewModel
+@using System.Globalization
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Buku Kas";
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+}
+
+<header class="admin-cash-intro">
+    <div>
+        <h1 class="resident-main__title">Buku Kas RT 05</h1>
+        <p>Catat semua pemasukan dan pengeluaran.</p>
+    </div>
+    <button class="admin-cash-add-button" type="button" data-cash-add aria-describedby="admin-cash-feedback">
+        <span aria-hidden="true">+</span>
+        Tambah Transaksi
+    </button>
+</header>
+
+<p class="admin-cash-feedback" id="admin-cash-feedback" data-cash-feedback role="status" aria-live="polite" hidden></p>
+
+<section class="admin-cash-panel" aria-label="Daftar transaksi buku kas">
+    <div class="admin-cash-tabs" role="group" aria-label="Filter kategori transaksi">
+        <button class="admin-cash-tab is-active" type="button" data-cash-filter="all" aria-pressed="true">Semua</button>
+        <button class="admin-cash-tab" type="button" data-cash-filter="income" aria-pressed="false">Pemasukan</button>
+        <button class="admin-cash-tab" type="button" data-cash-filter="expense" aria-pressed="false">Pengeluaran</button>
+    </div>
+    <div class="admin-cash-table-wrap">
+        <table class="admin-cash-table">
+            <thead>
+                <tr>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Kategori</th>
+                    <th scope="col">Keterangan</th>
+                    <th scope="col">Jumlah</th>
+                </tr>
+            </thead>
+            <tbody data-cash-transaction-list>
+                @foreach (var transaction in Model.Transactions)
+                {
+                    <tr data-cash-transaction-row data-cash-category="@transaction.CategoryKey">
+                        <th scope="row" data-label="Tanggal">@transaction.Date.ToString("dd MMM yyyy", idCulture)</th>
+                        <td data-label="Kategori"><span class="admin-cash-category admin-cash-category--@transaction.CategoryKey">@transaction.Category</span></td>
+                        <td data-label="Keterangan">@transaction.Description</td>
+                        <td class="admin-cash-amount" data-label="Jumlah">@transaction.Amount.ToString("C0", idCulture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<p class="admin-cash-preview-note">Transaksi pada halaman ini masih berupa contoh pratinjau dan belum tersimpan ke database.</p>

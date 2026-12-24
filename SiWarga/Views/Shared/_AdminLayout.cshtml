@@ -2,6 +2,7 @@
     var dashboardActive = ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard";
     var aidDataActive = ViewContext.RouteData.Values["action"]?.ToString() == "DataBansos";
     var inventoryActive = ViewContext.RouteData.Values["action"]?.ToString() == "Inventaris";
+    var cashActive = ViewContext.RouteData.Values["action"]?.ToString() == "BukuKas";
     var navigationItems = new (string Label, string Icon)[]
     {
         ("Verifikasi Akun", "user"),
@@ -82,6 +83,15 @@
                                 <span class="resident-sidebar__label">Inventaris</span>
                             </a>
                         }
+                        @if (item.Label == "Buku Kas")
+                        {
+                            <a class="resident-sidebar__item @(cashActive ? "is-active" : string.Empty)" asp-controller="Pengurus" asp-action="BukuKas" aria-current="@(cashActive ? "page" : null)" title="Buku Kas">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="10" cy="6" rx="7" ry="3" /><path d="M3 6v5c0 1.7 3 3 7 3 2 0 3.8-.4 5-1m-12-2v5c0 1.7 3 3 7 3m0-3v5m4-5h6v-5h-6a2.5 2.5 0 0 0 0 5Zm0-2.5h.01" /></svg>
+                                <span class="resident-sidebar__label">Buku Kas</span>
+                            </a>
+                        }
+                        else
+                        {
                         <span class="resident-sidebar__item" aria-disabled="true" title="@item.Label">
                             @switch (item.Icon)
                             {
@@ -121,6 +131,7 @@
                             }
                             <span class="resident-sidebar__label">@item.Label</span>
                         </span>
+                        }
                     }
                 </nav>
             </aside>
@@ -143,3 +154,4 @@
     <script src="~/js/site.js" asp-append-version="true" defer></script>
 </body>
 </html>
+

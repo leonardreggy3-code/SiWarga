@@ -53,4 +53,21 @@ public class PengurusController : Controller
         ViewData["Title"] = "Inventaris & Peminjaman";
         return View(new AdminInventoryViewModel(items, loans));
     }
+
+    public IActionResult BukuKas()
+    {
+        var transactions = new List<AdminCashTransaction>
+        {
+            new(new DateOnly(2025, 7, 15), "Pemasukan", "Iuran warga Juli 2025", 500_000m, "income"),
+            new(new DateOnly(2025, 7, 12), "Pengeluaran", "Pembelian alat kebersihan", 200_000m, "expense"),
+            new(new DateOnly(2025, 7, 10), "Pemasukan", "Donasi kegiatan RT", 300_000m, "income"),
+            new(new DateOnly(2025, 7, 8), "Pengeluaran", "Konsumsi rapat RT", 150_000m, "expense"),
+            new(new DateOnly(2025, 7, 5), "Pemasukan", "Sumbangan warga", 250_000m, "income")
+        };
+
+        ViewData["Title"] = "Buku Kas";
+        return View(new AdminCashbookViewModel(transactions));
+    }
 }
+
+
