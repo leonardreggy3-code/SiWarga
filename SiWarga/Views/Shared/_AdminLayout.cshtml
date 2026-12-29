@@ -1,18 +1,25 @@
 @{
-    var dashboardActive = ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard";
-    var aidDataActive = ViewContext.RouteData.Values["action"]?.ToString() == "DataBansos";
-    var inventoryActive = ViewContext.RouteData.Values["action"]?.ToString() == "Inventaris";
-    var navigationItems = new (string Label, string Icon)[]
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var announcementPage = currentAction is "Pengumuman" or "UbahPengumuman" or "HapusPengumuman";
+    var galleryPage = currentAction is "Dokumentasi" or "UbahDokumentasi" or "HapusDokumentasi";
+    var mapPage = currentAction is "DenahRt" or "GantiDenah" or "UbahLokasi" or "HapusLokasi";
+    var operationsPage = announcementPage || galleryPage || mapPage || currentAction is "JanjiTemu" or "Pengaturan";
+    var aidPage = currentAction is "DataBansos" or "UbahBansos" or "UbahPenerimaBansos";
+    var managementPage = operationsPage || aidPage || currentAction is "VerifikasiAkun" or "DataPenduduk" or "UbahPenduduk" or "PelayananSurat";
+    var navigationItems = new (string Label, string Icon, string? Action)[]
     {
-        ("Verifikasi Akun", "user"),
-        ("Data Penduduk", "people"),
-        ("Pelayanan Surat", "document"),
-        ("Buku Kas", "cash"),
-        ("Janji Temu", "calendar"),
-        ("Pengumuman", "announce"),
-        ("Dokumentasi", "photo"),
-        ("Denah RT", "pin"),
-        ("Pengaturan", "settings")
+        ("Dashboard", "home", "Dashboard"),
+        ("Verifikasi Akun", "user", "VerifikasiAkun"),
+        ("Data Penduduk", "people", "DataPenduduk"),
+        ("Pelayanan Surat", "document", "PelayananSurat"),
+        ("Buku Kas", "cash", "BukuKas"),
+        ("Data Bansos", "aid", "DataBansos"),
+        ("Inventaris", "box", "Inventaris"),
+        ("Janji Temu", "calendar", "JanjiTemu"),
+        ("Pengumuman", "announce", "Pengumuman"),
+        ("Dokumentasi", "photo", "Dokumentasi"),
+        ("Denah RT", "pin", "DenahRt"),
+        ("Pengaturan", "settings", "Pengaturan")
     };
 }
 <!DOCTYPE html>
@@ -22,6 +29,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | SiWarga</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (managementPage)
+    {
+        <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
+    }
+    @if (operationsPage)
+    {
+        <link rel="stylesheet" href="~/css/admin-operations.css" asp-append-version="true" />
+    }
 </head>
 <body class="resident-dashboard-page admin-dashboard-page">
     <a class="skip-link" href="#dashboard-content">Lewati ke konten</a>
@@ -65,26 +80,21 @@
             <button class="resident-sidebar-backdrop" type="button" aria-label="Tutup navigasi" data-sidebar-close hidden></button>
             <aside class="resident-sidebar admin-sidebar" id="admin-sidebar" aria-label="Navigasi pengurus">
                 <nav class="resident-sidebar__nav">
-                    <a class="resident-sidebar__item @(dashboardActive ? "is-active" : string.Empty)" asp-controller="Pengurus" asp-action="Dashboard" aria-current="@(dashboardActive ? "page" : null)" title="Dashboard">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" /><path d="M8 21v-7h8v7" /></svg>
-                        <span class="resident-sidebar__label">Dashboard</span>
-                    </a>
                     @foreach (var item in navigationItems)
                     {
-                        if (item.Label == "Janji Temu")
-                        {
-                            <a class="resident-sidebar__item @(aidDataActive ? "is-active" : string.Empty)" asp-controller="Pengurus" asp-action="DataBansos" aria-current="@(aidDataActive ? "page" : null)" title="Data Bansos">
-                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21S4 16.3 4 10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.3-8 11-8 11Z" /><path d="M8 13h8m-4-4v8" /></svg>
-                                <span class="resident-sidebar__label">Data Bansos</span>
-                            </a>
-                            <a class="resident-sidebar__item @(inventoryActive ? "is-active" : string.Empty)" asp-controller="Pengurus" asp-action="Inventaris" aria-current="@(inventoryActive ? "page" : null)" title="Inventaris">
-                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8m-9 5v9" /></svg>
-                                <span class="resident-sidebar__label">Inventaris</span>
-                            </a>
-                        }
-                        <span class="resident-sidebar__item" aria-disabled="true" title="@item.Label">
+                        var isActive = item.Action != null && (currentAction == item.Action ||
+                            (announcementPage && item.Action == "Pengumuman") || (aidPage && item.Action == "DataBansos") ||
+                            (galleryPage && item.Action == "Dokumentasi") || (mapPage && item.Action == "DenahRt"));
+                        <a class="resident-sidebar__item @(isActive ? "is-active" : string.Empty)"
+                           href="@(item.Action is null ? null : Url.Action(item.Action, "Pengurus"))"
+                           aria-current="@(isActive ? "page" : null)"
+                           aria-disabled="@(item.Action is null ? "true" : null)"
+                           title="@item.Label">
                             @switch (item.Icon)
                             {
+                                case "home":
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" /><path d="M8 21v-7h8v7" /></svg>
+                                    break;
                                 case "user":
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                                     break;
@@ -120,7 +130,7 @@
                                     break;
                             }
                             <span class="resident-sidebar__label">@item.Label</span>
-                        </span>
+                        </a>
                     }
                 </nav>
             </aside>
@@ -136,10 +146,20 @@
             <p id="admin-logout-description">Keluar dari dashboard pengurus SiWarga?</p>
             <div class="resident-logout-dialog__actions">
                 <button class="resident-logout-dialog__cancel" type="button" data-logout-cancel>Batal</button>
-                <button class="resident-logout-dialog__confirm" type="button" data-logout-confirm>Logout</button>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="resident-logout-dialog__confirm" type="submit">Logout</button>
+                </form>
             </div>
         </div>
     </dialog>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @if (managementPage)
+    {
+        <script src="~/js/admin-management.js" asp-append-version="true" defer></script>
+    }
+    @if (operationsPage)
+    {
+        <script src="~/js/admin-operations.js" asp-append-version="true" defer></script>
+    }
 </body>
 </html>

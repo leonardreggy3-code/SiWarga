@@ -1,0 +1,67 @@
+@using SiWarga.Data
+@model IReadOnlyList<AccountReviewRow>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Verifikasi Akun";
+    var current = ViewData["ReviewStatus"] as string ?? AccountStatus.Pending;
+    var filters = new (string Key, string Label)[]
+    {
+        (AccountStatus.Pending, "Menunggu"), (AccountStatus.Approved, "Disetujui"), (AccountStatus.Rejected, "Ditolak")
+    };
+}
+
+<section class="admin-management">
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">Verifikasi Pendaftaran Warga</h1>
+        <p>Cocokkan data pendaftar dengan data RT sebelum menyetujui akun.</p>
+    </header>
+
+    @if (TempData["AdminMessage"] is string message)
+    {
+        <p class="admin-management__feedback" role="status">@message</p>
+    }
+
+    <nav class="admin-management__filters" aria-label="Status verifikasi">
+        @foreach (var filter in filters)
+        {
+            <a asp-action="VerifikasiAkun" asp-route-status="@filter.Key" class="admin-management__filter"
+               aria-current="@(current == filter.Key ? "page" : null)" aria-pressed="@(current == filter.Key ? "true" : "false")">@filter.Label</a>
+        }
+    </nav>
+
+    <section class="admin-management__card" aria-label="Daftar pendaftar">
+        @if (Model.Count == 0)
+        {
+            <p class="admin-management__empty">Belum ada pendaftar dengan status ini.</p>
+        }
+        else
+        {
+            <div class="admin-management__table-wrap" tabindex="0" role="region" aria-label="Tabel pendaftar warga">
+                <table class="admin-management__table">
+                    <thead><tr><th scope="col">Nama dan NIK</th><th scope="col">Kontak</th><th scope="col">Alamat</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <th scope="row">@item.Name<br />@item.Nik</th>
+                                <td>@item.Username<br />@item.Email<br />@item.Phone</td>
+                                <td>@item.Address</td>
+                                <td><span class="admin-management__badge" data-state="@item.Status">@filters.First(filter => filter.Key == item.Status).Label</span></td>
+                                <td>
+                                    @if (item.Status == AccountStatus.Pending)
+                                    {
+                                        <form class="admin-management__actions" asp-action="PutuskanAkun" method="post">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button class="admin-management__button" type="submit" name="keputusan" value="approved">Setujui</button>
+                                            <button class="admin-management__button admin-management__button--danger" type="submit" name="keputusan" value="rejected">Tolak</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>

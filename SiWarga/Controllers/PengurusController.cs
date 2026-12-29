@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SiWarga.Data;
 using SiWarga.Models;
 
 namespace SiWarga.Controllers;
 
-public class PengurusController : Controller
+[Authorize(Roles = AccountRoles.Admin)]
+public partial class PengurusController(SiWargaDbContext db, PhotoStorage photoStorage) : Controller
 {
     public IActionResult Dashboard()
     {
@@ -16,20 +19,6 @@ public class PengurusController : Controller
 
         ViewData["Title"] = "Dashboard Admin";
         return View(new AdminDashboardViewModel(3, 5, 124, 42, latestRequests));
-    }
-
-    public IActionResult DataBansos()
-    {
-        var beneficiaries = new List<AdminAidBeneficiary>
-        {
-            new(1, "Siti Rahmawati", "Sembako", "Tidak Dipublikasikan", "private"),
-            new(2, "Budi Santoso", "PKH", "Tidak Dipublikasikan", "private"),
-            new(3, "Ani Wijaya", "BLT", "Hanya Nama", "name-only"),
-            new(4, "Rudi Hartono", "Sembako", "Tidak Dipublikasikan", "private")
-        };
-
-        ViewData["Title"] = "Data Penerima Bansos";
-        return View(new AdminAidBeneficiaryViewModel(beneficiaries));
     }
 
     public IActionResult Inventaris()
@@ -53,4 +42,53 @@ public class PengurusController : Controller
         ViewData["Title"] = "Inventaris & Peminjaman";
         return View(new AdminInventoryViewModel(items, loans));
     }
+
+    public IActionResult BukuKas()
+    {
+        var transactions = new List<AdminCashTransaction>
+        {
+            new(new DateOnly(2025, 7, 15), "Pemasukan", "Iuran warga Juli 2025", 500_000m, "income"),
+            new(new DateOnly(2025, 7, 12), "Pengeluaran", "Pembelian alat kebersihan", 200_000m, "expense"),
+            new(new DateOnly(2025, 7, 10), "Pemasukan", "Donasi kegiatan RT", 300_000m, "income"),
+            new(new DateOnly(2025, 7, 8), "Pengeluaran", "Konsumsi rapat RT", 150_000m, "expense"),
+            new(new DateOnly(2025, 7, 5), "Pemasukan", "Sumbangan warga", 250_000m, "income")
+        };
+
+        ViewData["Title"] = "Buku Kas";
+        return View(new AdminCashbookViewModel(transactions));
+    }
+
+    public IActionResult PelayananSurat()
+    {
+        AdminLetterSubmission[] submissions =
+        [
+            new(1, new DateOnly(2025, 7, 24), "Siti Aminah", "SKTM", "revision", ["KTP.pdf", "KK.pdf"], "Mohon unggah surat keterangan dari RT."),
+            new(2, new DateOnly(2025, 7, 23), "Budi Santoso", "Surat Keterangan Domisili", "processing", ["KTP.pdf", "KK.pdf"]),
+            new(3, new DateOnly(2025, 7, 22), "Rina Wulandari", "Surat Pengantar Nikah", "complete", ["KTP.pdf", "KK.pdf"]),
+            new(4, new DateOnly(2025, 7, 21), "Ratna Dewi", "Surat Keterangan Usaha", "pending", ["KTP.pdf"]),
+            new(5, new DateOnly(2025, 7, 20), "Ahmad Fauzi", "Surat Pengantar Kelahiran", "complete", ["KTP.pdf", "KK.pdf", "Surat Keterangan Lahir.pdf"])
+        ];
+
+        return View(submissions);
+    }
+
+    public IActionResult JanjiTemu()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        AdminAppointment[] appointments =
+        [
+            new(1, "Siti Aminah", today.AddDays(2), new TimeOnly(10, 0), "Balai RT",
+                "Konsultasi persyaratan surat keterangan usaha.", "pending"),
+            new(2, "Budi Santoso", today.AddDays(3), new TimeOnly(13, 30), "Pos RT",
+                "Koordinasi kegiatan kerja bakti.", "approved", "Silakan datang 10 menit sebelum jadwal."),
+            new(3, "Rina Wulandari", today.AddDays(-2), new TimeOnly(15, 0), "Balai RT",
+                "Menindaklanjuti perubahan data keluarga.", "complete"),
+            new(4, "Ahmad Fauzi", today.AddDays(4), new TimeOnly(11, 0), "Pos RT",
+                "Membahas penggunaan fasilitas bersama.", "pending")
+        ];
+
+        return View(appointments);
+    }
+
+    public IActionResult Pengaturan() => View();
 }

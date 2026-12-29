@@ -1,15 +1,20 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SiWarga.Data;
 using SiWarga.Models;
 using System.Globalization;
 
 namespace SiWarga.Controllers;
 
-public class WargaController : Controller
+[Authorize(Roles = AccountRoles.Resident)]
+public class WargaController(SiWargaDbContext db) : Controller
 {
-    public IActionResult Dashboard()
-    {
-        return View();
-    }
+    public async Task<IActionResult> Dashboard(CancellationToken cancellationToken) =>
+        View(await db.LatestAnnouncements().Take(4).ToListAsync(cancellationToken));
+
+    public async Task<IActionResult> Pengumuman(CancellationToken cancellationToken) =>
+        View(await db.LatestAnnouncements().ToListAsync(cancellationToken));
 
     public IActionResult PengajuanSurat()
     {
@@ -79,53 +84,31 @@ public class WargaController : Controller
         return View();
     }
 
-    public IActionResult Bansos(string? bulan)
+    public async Task<IActionResult> Bansos(string? bulan, CancellationToken cancellationToken)
     {
-        const string defaultMonth = "2026-11";
-        var selectedMonth = DateTime.TryParseExact(
-            bulan,
-            "yyyy-MM",
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None,
-            out var parsedMonth)
-            ? parsedMonth.ToString("yyyy-MM", CultureInfo.InvariantCulture)
-            : defaultMonth;
-
-        var schedules = new List<AidDistributionSchedule>
-        {
-            new(new DateOnly(2026, 11, 25), "Bantuan Pangan", "Balai RT 02", "Terjadwal", "scheduled"),
-            new(new DateOnly(2026, 11, 18), "Bantuan Langsung Tunai", "Balai RT 02", "Selesai", "completed"),
-            new(new DateOnly(2026, 11, 11), "Paket Sembako", "Pos RT 02", "Selesai", "completed")
-        };
-
-        var selectedYear = int.Parse(selectedMonth[..4], CultureInfo.InvariantCulture);
-        var selectedMonthNumber = int.Parse(selectedMonth[5..], CultureInfo.InvariantCulture);
-        var monthSchedules = schedules
-            .Where(schedule => schedule.Date.Year == selectedYear && schedule.Date.Month == selectedMonthNumber)
-            .OrderByDescending(schedule => schedule.Date)
-            .ToList();
-
-        var neighborhoods = new List<ResidentNeighborhoodSummary>
-        {
-            new("Gang Al-Barokah", 18, 58),
-            new("Gang Bunga", 16, 50),
-            new("Gang Asem", 14, 44)
-        };
-
-        ViewData["Title"] = "Bansos & Data Warga";
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
+        var selectedMonth = DateTime.TryParseExact(bulan, "yyyy-MM", CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var parsedMonth)
+            ? new DateOnly(parsedMonth.Year, parsedMonth.Month, 1)
+            : new DateOnly(today.Year, today.Month, 1);
+        var lastDay = selectedMonth.AddDays(DateTime.DaysInMonth(selectedMonth.Year, selectedMonth.Month) - 1);
+        var programs = await db.SocialAidPrograms.AsNoTracking()
+            .Where(x => x.DistributionDate == null ||
+                (x.DistributionDate >= selectedMonth && x.DistributionDate <= lastDay))
+            .OrderBy(x => x.DistributionDate == null).ThenBy(x => x.DistributionDate).ThenBy(x => x.Name)
+            .ToListAsync(cancellationToken);
+        var activeResidents = db.Residents.Where(x => x.Status == ResidentStatus.Active);
+        var population = await activeResidents.CountAsync(cancellationToken);
+        var seniors = await activeResidents.CountAsync(x => x.BirthDate <= today.AddYears(-60), cancellationToken);
         return View(new ResidentAidDashboardViewModel(
-            selectedMonth,
-            monthSchedules,
-            48,
-            152,
-            19,
-            neighborhoods));
+            selectedMonth.ToString("yyyy-MM", CultureInfo.InvariantCulture), programs, population, seniors));
     }
-
-    public IActionResult DenahGaleri()
+    public async Task<IActionResult> DenahGaleri(CancellationToken cancellationToken)
     {
         ViewData["Title"] = "Denah & Galeri";
-        return View();
+        return View(new MapGalleryViewModel(
+            await db.MapLocations.AsNoTracking().OrderBy(x => x.Category).ThenBy(x => x.Name).ToListAsync(cancellationToken),
+            await db.GalleryPhotos.AsNoTracking().OrderByDescending(x => x.TakenOn).ThenByDescending(x => x.Id).ToListAsync(cancellationToken)));
     }
 
     public IActionResult RingkasanKas(string? bulan)

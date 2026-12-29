@@ -1,0 +1,32 @@
+@using System.Globalization
+@model AdminPublication
+@{
+    var isGallery = ViewData["IsGallery"] is true;
+}
+
+<article class="admin-management__card admin-operations__publication" data-publication-card data-status="@(Model.Published ? "published" : "draft")">
+    @if (isGallery)
+    {
+        <div class="admin-operations__photo">
+            <img data-publication-photo hidden alt="" />
+            <div class="admin-operations__placeholder" data-photo-placeholder>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8" cy="9" r="1.5" /><path d="m4 17 5-4 3 3 4-5 4 5" /></svg>
+                <span>Foto belum ditambahkan</span>
+            </div>
+        </div>
+    }
+    <div class="admin-operations__publication-meta">
+        <span data-publication-category>@Model.Category</span>
+        <time data-publication-date datetime="@Model.Date.ToString("yyyy-MM-dd")">@Model.Date.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID"))</time>
+    </div>
+    <div class="admin-management__section-heading">
+        <h2 data-publication-title>@Model.Title</h2>
+        <span class="admin-management__badge" data-publication-badge data-state="@(Model.Published ? "approved" : "draft")">@(Model.Published ? "Terbit" : "Draf")</span>
+    </div>
+    <p class="admin-operations__copy" data-publication-description>@Model.Description</p>
+    <div class="admin-management__actions">
+        <button type="button" class="admin-management__button admin-management__button--outline" data-publication-edit aria-haspopup="dialog" aria-controls="publication-editor">Ubah</button>
+        <button type="button" class="admin-management__button" data-publication-toggle>@(Model.Published ? "Tarik Publikasi" : "Terbitkan")</button>
+        <button type="button" class="admin-management__row-action admin-operations__remove" data-publication-remove>Hapus</button>
+    </div>
+</article>

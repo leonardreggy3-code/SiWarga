@@ -1,0 +1,53 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Pengaturan";
+}
+
+<section class="admin-management admin-operations" data-admin-settings>
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">Pengaturan RT</h1>
+        <p>Kelola profil wilayah dan informasi pelayanan yang ditampilkan kepada warga.</p>
+    </header>
+
+    <div class="admin-operations__split">
+        <section class="admin-management__card admin-operations__stack" aria-labelledby="admin-settings-profile-title">
+            <h2 id="admin-settings-profile-title">Profil dan Layanan RT</h2>
+            <!form class="admin-management__form" data-settings-form method="dialog">
+                <div class="admin-operations__field-grid">
+                    <label class="admin-management__field"><span>Nomor RT</span><input name="rt" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" value="02" required /></label>
+                    <label class="admin-management__field"><span>Nomor RW</span><input name="rw" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" placeholder="Opsional" /></label>
+                </div>
+                <label class="admin-management__field"><span>Nama Sekretariat</span><input name="office" type="text" value="Balai RT" maxlength="80" required /></label>
+                <label class="admin-management__field"><span>Alamat Sekretariat</span><input name="address" type="text" maxlength="160" placeholder="Alamat contoh" /></label>
+                <label class="admin-management__field"><span>Kontak Pelayanan</span><input name="contact" type="tel" maxlength="25" placeholder="Nomor telepon contoh" /></label>
+                <label class="admin-management__field"><span>Jam Pelayanan</span><input name="hours" type="text" value="Senin dan Rabu, sesuai jadwal janji temu" maxlength="100" required /></label>
+                <div class="admin-management__actions">
+                    <button class="admin-management__button" type="submit" disabled>Simpan Pratinjau</button>
+                </div>
+            </!form>
+            <p class="admin-management__feedback" data-settings-feedback role="status"></p>
+        </section>
+
+        <div class="admin-operations__stack">
+            <section class="admin-management__card admin-operations__stack" aria-labelledby="admin-settings-preview-title">
+                <h2 id="admin-settings-preview-title">Pratinjau Informasi untuk Warga</h2>
+                <dl class="admin-management__facts">
+                    <dt>Wilayah</dt><dd data-settings-region>RT 02</dd>
+                    <dt>Sekretariat</dt><dd data-settings-preview="office">Balai RT</dd>
+                    <dt>Alamat</dt><dd data-settings-preview="address">Belum diisi</dd>
+                    <dt>Kontak</dt><dd data-settings-preview="contact">Belum diisi</dd>
+                    <dt>Jam Pelayanan</dt><dd data-settings-preview="hours">Senin dan Rabu, sesuai jadwal janji temu</dd>
+                </dl>
+            </section>
+            <section class="admin-management__card admin-operations__stack" aria-labelledby="admin-settings-roles-title">
+                <h2 id="admin-settings-roles-title">Pembagian Wewenang</h2>
+                <dl class="admin-operations__roles">
+                    <dt>Pengurus</dt><dd>Meninjau permohonan, mengatur jadwal, mengelola konten, dan memperbarui profil RT.</dd>
+                    <dt>Warga</dt><dd>Mengajukan layanan dan melihat informasi yang diterbitkan pengurus.</dd>
+                </dl>
+            </section>
+        </div>
+    </div>
+
+    <p class="admin-dashboard-preview-note">Pengaturan contoh hanya berlaku di halaman ini selama pratinjau.</p>
+</section>

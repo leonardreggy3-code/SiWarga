@@ -1,85 +1,67 @@
-@model SiWarga.Models.AdminAidBeneficiaryViewModel
+@using System.Globalization
+@model SocialAidAdminViewModel
 @{
     Layout = "_AdminLayout";
-    ViewData["Title"] = "Data Penerima Bansos";
+    ViewData["Title"] = "Data Bansos";
+    var culture = CultureInfo.GetCultureInfo("id-ID");
 }
-
-<header class="admin-aid-intro">
-    <div>
-        <h1 class="resident-main__title">Data Penerima Bansos</h1>
-        <p>Kelola data penerima bantuan sosial RT 02.</p>
-    </div>
-    <button class="admin-aid-add-button" type="button" aria-haspopup="dialog" aria-controls="admin-aid-add-dialog" data-admin-aid-open>
-        <span aria-hidden="true">+</span>
-        Tambah Data
-    </button>
-</header>
-
-<section class="admin-aid-table-panel" aria-label="Daftar penerima bantuan sosial">
-    <div class="admin-aid-table-wrap">
-        <table class="admin-aid-table">
-            <thead>
-                <tr>
-                    <th scope="col">No.</th>
-                    <th scope="col">Nama Penerima</th>
-                    <th scope="col">Jenis Bansos</th>
-                    <th scope="col">Status Publikasi</th>
-                </tr>
-            </thead>
-            <tbody data-admin-aid-list>
-                @foreach (var beneficiary in Model.Beneficiaries)
+<section class="admin-management">
+    <header class="admin-dashboard-intro admin-management__heading">
+        <h1 class="resident-main__title">Data Bansos</h1>
+        <div class="admin-management__actions">
+            <a asp-action="UbahBansos" class="admin-management__button">Tambah Program</a>
+            <a asp-action="UbahPenerimaBansos" class="admin-management__button admin-management__button--outline">Tambah Penerima</a>
+        </div>
+    </header>
+    @if (TempData["AdminMessage"] is string message)
+    {
+        <p class="admin-management__feedback" role="status">@message</p>
+    }
+    <section class="admin-management__card" aria-labelledby="aid-program-title">
+        <h2 id="aid-program-title">Program Bansos</h2>
+        <div class="admin-management__table-wrap">
+            <table class="admin-management__table">
+                <thead><tr><th>Program</th><th>Deskripsi</th><th>Tanggal penyaluran</th><th>Aksi</th></tr></thead>
+                <tbody>
+                @foreach (var program in Model.Programs)
                 {
                     <tr>
-                        <th scope="row" data-label="No." data-aid-number>@beneficiary.Number</th>
-                        <td data-label="Nama Penerima">@beneficiary.Name</td>
-                        <td data-label="Jenis Bansos">@beneficiary.AidType</td>
-                        <td data-label="Status Publikasi">
-                            <span class="admin-aid-publication admin-aid-publication--@beneficiary.PublicationStatusKey">@beneficiary.PublicationStatus</span>
-                        </td>
+                        <th scope="row">@program.Name</th>
+                        <td>@program.Description</td>
+                        <td>@(program.DistributionDate?.ToString("d MMMM yyyy", culture) ?? "Belum dijadwalkan")</td>
+                        <td><a asp-action="UbahBansos" asp-route-id="@program.Id" class="admin-management__row-action">Ubah</a></td>
                     </tr>
                 }
-            </tbody>
-        </table>
-    </div>
-    <p class="admin-aid-privacy-note">Nama penerima hanya ditampilkan kepada warga jika publikasi diizinkan.</p>
-    <p class="admin-aid-feedback" data-admin-aid-feedback role="status" aria-live="polite" hidden></p>
+                @if (Model.Programs.Count == 0)
+                {
+                    <tr><td colspan="4">Belum ada program bansos.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="admin-management__card" aria-labelledby="aid-recipient-title">
+        <h2 id="aid-recipient-title">Penerima Bansos</h2>
+        <div class="admin-management__table-wrap">
+            <table class="admin-management__table">
+                <thead><tr><th>Nama penerima</th><th>NIK</th><th>Program</th><th>Status penyaluran</th><th>Aksi</th></tr></thead>
+                <tbody>
+                @foreach (var recipient in Model.Recipients)
+                {
+                    <tr>
+                        <th scope="row">@recipient.Resident.Name</th>
+                        <td>@recipient.Resident.Nik</td>
+                        <td>@recipient.Aid.Name</td>
+                        <td>@(recipient.Status == "received" ? "Sudah diterima" : recipient.Status == "cancelled" ? "Dibatalkan" : "Menunggu penyaluran")</td>
+                        <td><a asp-action="UbahPenerimaBansos" asp-route-id="@recipient.Id" class="admin-management__row-action">Ubah</a></td>
+                    </tr>
+                }
+                @if (Model.Recipients.Count == 0)
+                {
+                    <tr><td colspan="5">Belum ada penerima bansos.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
 </section>
-
-<dialog class="admin-aid-dialog" id="admin-aid-add-dialog" aria-labelledby="admin-aid-dialog-title" aria-describedby="admin-aid-dialog-description" data-admin-aid-dialog>
-    <form class="admin-aid-dialog__form" data-admin-aid-form>
-        <header class="admin-aid-dialog__header">
-            <div>
-                <h2 id="admin-aid-dialog-title">Tambah Penerima Bansos</h2>
-                <p id="admin-aid-dialog-description">Masukkan data penerima dan tentukan izin publikasinya.</p>
-            </div>
-            <button class="admin-aid-dialog__close" type="button" aria-label="Tutup" data-admin-aid-close>&times;</button>
-        </header>
-        <label class="admin-aid-dialog__field" for="admin-aid-name">
-            <span>Nama Penerima</span>
-            <input id="admin-aid-name" name="nama" type="text" maxlength="100" autocomplete="name" required />
-        </label>
-        <label class="admin-aid-dialog__field" for="admin-aid-type">
-            <span>Jenis Bansos</span>
-            <select id="admin-aid-type" name="jenis" required>
-                <option value="">Pilih jenis bansos</option>
-                <option value="Sembako">Sembako</option>
-                <option value="PKH">PKH</option>
-                <option value="BLT">BLT</option>
-                <option value="Bantuan Pangan">Bantuan Pangan</option>
-            </select>
-        </label>
-        <label class="admin-aid-dialog__field" for="admin-aid-publication">
-            <span>Status Publikasi</span>
-            <select id="admin-aid-publication" name="publikasi" required>
-                <option value="private">Tidak Dipublikasikan</option>
-                <option value="name-only">Hanya Nama, dengan izin</option>
-            </select>
-        </label>
-        <p class="admin-aid-dialog__privacy">Pilih “Hanya Nama” setelah penerima memberi izin. Jenis bantuan tetap dirahasiakan di halaman warga.</p>
-        <p class="admin-aid-dialog__feedback" data-admin-aid-dialog-feedback role="status" hidden></p>
-        <footer class="admin-aid-dialog__actions">
-            <button class="admin-aid-dialog__cancel" type="button" data-admin-aid-close>Batal</button>
-            <button class="admin-aid-dialog__submit" type="submit">Simpan Data</button>
-        </footer>
-    </form>
-</dialog>

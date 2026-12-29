@@ -687,3 +687,36 @@ if (residentDashboard instanceof HTMLElement) {
 
   mobileNavigation.addEventListener("change", synchronizeNavigationMode);
 }
+
+const adminCashbook = document.querySelector("[data-cash-transaction-list]");
+
+if (adminCashbook instanceof HTMLTableSectionElement) {
+  const filterButtons = document.querySelectorAll("[data-cash-filter]");
+  const transactionRows = adminCashbook.querySelectorAll("[data-cash-transaction-row]");
+  const addButton = document.querySelector("[data-cash-add]");
+  const feedback = document.querySelector("[data-cash-feedback]");
+
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!(button instanceof HTMLButtonElement)) return;
+      const selectedFilter = button.dataset.cashFilter || "all";
+
+      filterButtons.forEach((candidate) => {
+        const isActive = candidate === button;
+        candidate.classList.toggle("is-active", isActive);
+        candidate.setAttribute("aria-pressed", String(isActive));
+      });
+
+      transactionRows.forEach((row) => {
+        row.hidden = selectedFilter !== "all" && row.dataset.cashCategory !== selectedFilter;
+      });
+    });
+  });
+
+  addButton?.addEventListener("click", () => {
+    if (feedback instanceof HTMLElement) {
+      feedback.textContent = "Form tambah transaksi belum tersedia. Contoh data ini belum tersimpan ke database.";
+      feedback.hidden = false;
+    }
+  });
+}

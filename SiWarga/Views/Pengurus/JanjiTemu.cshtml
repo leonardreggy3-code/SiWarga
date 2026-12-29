@@ -1,0 +1,94 @@
+@using System.Globalization
+@model IReadOnlyList<AdminAppointment>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Janji Temu";
+    var culture = CultureInfo.GetCultureInfo("id-ID");
+    var filters = new (string Key, string Label)[]
+    {
+        ("all", "Semua"), ("pending", "Menunggu"), ("approved", "Terjadwal"),
+        ("complete", "Selesai"), ("rejected", "Ditolak")
+    };
+}
+
+<section class="admin-management admin-operations" data-review-panel data-initial-filter="all">
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">Kelola Janji Temu</h1>
+        <p>Tinjau permintaan pertemuan dari warga dan tentukan jadwal pelayanan.</p>
+    </header>
+
+    <div class="admin-management__toolbar">
+        <div class="admin-management__filters" role="group" aria-label="Status janji temu">
+            @foreach (var filter in filters)
+            {
+                <button type="button" class="admin-management__filter" data-review-filter="@filter.Key" data-filter-label="@filter.Label"
+                        aria-pressed="@(filter.Key == "all" ? "true" : "false")">@filter.Label</button>
+            }
+        </div>
+        <label class="admin-management__search">
+            <span class="visually-hidden">Cari warga atau keperluan</span>
+            <input type="search" placeholder="Cari warga atau keperluan..." data-review-search />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        </label>
+    </div>
+
+    <section class="admin-management__card" aria-label="Daftar janji temu">
+        <div class="admin-management__table-wrap" tabindex="0" role="region" aria-label="Tabel janji temu">
+            <table class="admin-management__table">
+                <thead><tr><th scope="col">Warga</th><th scope="col">Jadwal</th><th scope="col">Keperluan</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr data-review-row="@item.Id" data-status="@item.Status" data-search-value="@item.ResidentName @item.Purpose">
+                            <th scope="row">@item.ResidentName</th>
+                            <td>
+                                <time data-schedule-row-date datetime="@item.Date.ToString("yyyy-MM-dd")">@item.Date.ToString("d MMM yyyy", culture)</time>
+                                <small class="admin-operations__secondary"><time data-schedule-row-time datetime="@item.Time.ToString("HH:mm")">@item.Time.ToString("HH.mm") WIB</time></small>
+                            </td>
+                            <td>@item.Purpose</td>
+                            <td><span class="admin-management__badge" data-review-badge data-state="@item.Status">@filters.First(filter => filter.Key == item.Status).Label</span></td>
+                            <td><button type="button" class="admin-management__row-action" data-review-select aria-controls="appointment-@item.Id" aria-expanded="false" aria-label="Detail janji temu @item.ResidentName">Detail</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="admin-management__empty" data-review-empty hidden>Belum ada janji temu yang cocok.</p>
+    </section>
+
+    <p class="admin-management__feedback" data-management-feedback role="status"></p>
+    @foreach (var item in Model)
+    {
+        <section id="appointment-@item.Id" class="admin-management__card admin-management__details"
+                 data-review-detail="@item.Id" aria-labelledby="appointment-title-@item.Id" hidden>
+            <div class="admin-management__section-heading">
+                <h2 id="appointment-title-@item.Id" tabindex="-1">Detail Janji Temu</h2>
+                <span class="admin-management__badge" data-review-badge data-state="@item.Status">@filters.First(filter => filter.Key == item.Status).Label</span>
+            </div>
+            <dl class="admin-management__facts">
+                <dt>Warga</dt><dd>@item.ResidentName</dd>
+                <dt>Keperluan</dt><dd>@item.Purpose</dd>
+                <dt>Jadwal</dt><dd data-schedule-summary>@item.Date.ToString("d MMM yyyy", culture), @item.Time.ToString("HH.mm") WIB · @item.Location</dd>
+            </dl>
+            <!form class="admin-operations__schedule" data-admin-schedule-form method="dialog">
+                <label class="admin-management__field"><span>Tanggal</span><input type="date" name="date" value="@item.Date.ToString("yyyy-MM-dd")" required /></label>
+                <label class="admin-management__field"><span>Jam (WIB)</span><input type="time" name="time" value="@item.Time.ToString("HH:mm")" required /></label>
+                <label class="admin-management__field"><span>Lokasi</span><input type="text" name="location" value="@item.Location" maxlength="80" required /></label>
+                <button class="admin-management__button admin-management__button--outline" type="submit" disabled>Simpan Jadwal</button>
+            </!form>
+            <label class="admin-management__field" data-note-editor>
+                <span>Catatan pengurus</span>
+                <textarea data-note-input placeholder="Tulis catatan atau alasan penolakan..." maxlength="240">@item.Note</textarea>
+            </label>
+            <div class="admin-management__note" data-note-readout hidden>
+                <strong>Catatan pengurus</strong><p data-note-text>@item.Note</p>
+            </div>
+            <div class="admin-management__actions">
+                <button class="admin-management__button" type="button" data-review-to="approved" data-from="pending">Konfirmasi Jadwal</button>
+                <button class="admin-management__button admin-management__button--outline" type="button" data-review-to="complete" data-from="approved">Tandai Selesai</button>
+                <button class="admin-management__button admin-management__button--danger" type="button" data-review-to="rejected" data-from="pending approved" data-requires-note data-note-message="Tulis alasan penolakan pertemuan.">Tolak Pertemuan</button>
+            </div>
+        </section>
+    }
+    <p class="admin-dashboard-preview-note">Data contoh. Perubahan hanya terlihat di halaman ini selama pratinjau.</p>
+</section>

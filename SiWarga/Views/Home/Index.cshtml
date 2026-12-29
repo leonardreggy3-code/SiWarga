@@ -1,5 +1,8 @@
+@using System.Globalization
+@model IReadOnlyList<AnnouncementPreview>
 @{
     ViewData["Title"] = "Beranda";
+    var calendarCulture = CultureInfo.GetCultureInfo("id-ID");
 }
 
 <section class="welcome-hero" aria-labelledby="welcome-title">
@@ -47,30 +50,25 @@
             <span class="public-card__symbol public-card__symbol--notice" aria-hidden="true">i</span>
             <h2 id="announcements-title">Pengumuman</h2>
         </header>
-        <ul class="announcement-list" id="pengumuman">
-            <li>
-                <span class="announcement-list__symbol" aria-hidden="true">•</span>
-                <div>
-                    <time datetime="2025-07-15">15 Jul 2025</time>
-                    <p>Kerja bakti lingkungan RT 02</p>
-                </div>
-            </li>
-            <li>
-                <span class="announcement-list__symbol" aria-hidden="true">•</span>
-                <div>
-                    <time datetime="2025-07-10">10 Jul 2025</time>
-                    <p>Pengumuman pertemuan warga</p>
-                </div>
-            </li>
-            <li>
-                <span class="announcement-list__symbol" aria-hidden="true">•</span>
-                <div>
-                    <time datetime="2025-07-01">01 Jul 2025</time>
-                    <p>Pemberitahuan perbaikan jalan</p>
-                </div>
-            </li>
-        </ul>
-        <a class="card-link" href="#pengumuman">Lihat Semua Pengumuman <span aria-hidden="true">→</span></a>
+        @if (Model is null || Model.Count == 0)
+        {
+            <p id="pengumuman">@(Model is null ? "Pengumuman belum bisa dimuat." : "Belum ada pengumuman.")</p>
+        }
+        else
+        {
+            <ul class="announcement-list" id="pengumuman">
+                @foreach (var item in Model)
+                {
+                    <li>
+                        <div>
+                            <time datetime="@item.PublishedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@item.PublishedOn.ToString("d MMM yyyy", calendarCulture)</time>
+                            <p>@item.Title</p>
+                        </div>
+                    </li>
+                }
+            </ul>
+            <a class="card-link" asp-controller="Warga" asp-action="Pengumuman">Lihat Pengumuman Lengkap</a>
+        }
     </article>
 
     <article class="public-card" aria-labelledby="documentation-title">
@@ -111,5 +109,5 @@
     </article>
 </section>
 
-<p class="wireframe-note">Pengumuman pada halaman ini mengikuti contoh isi wireframe. Foto dokumentasi akan ditambahkan setelah asetnya tersedia.</p>
+<p class="wireframe-note">Foto dokumentasi akan ditambahkan setelah asetnya tersedia.</p>
 </div>

@@ -1,0 +1,19 @@
+@model SocialAidForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Tambah Program Bansos" : "Ubah Program Bansos";
+}
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">@ViewData["Title"]</h1></header>
+    <form class="admin-management__card admin-management__form" asp-action="UbahBansos" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field"><span>Nama program</span><input asp-for="Name" maxlength="100" required /></label>
+        <label class="admin-management__field"><span>Deskripsi untuk warga (opsional)</span><textarea asp-for="Description" rows="5"></textarea></label>
+        <label class="admin-management__field"><span>Tanggal penyaluran (opsional)</span><input asp-for="DistributionDate" type="date" /></label>
+        <div class="admin-management__actions">
+            <a asp-action="DataBansos" class="admin-management__button admin-management__button--outline">Batal</a>
+            <button type="submit" class="admin-management__button">Simpan Program</button>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,41 @@
+@using SiWarga.Data
+@model IReadOnlyList<MapLocation>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Denah RT";
+}
+<section class="admin-management admin-operations">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">Kelola Denah RT</h1><p>Perbarui gambar denah dan informasi lokasi untuk warga.</p></header>
+    @if (TempData["AdminMessage"] is string message) { <p class="admin-management__feedback" role="status">@message</p> }
+    <div class="admin-operations__split">
+        <section class="admin-management__card">
+            <h2>Denah lingkungan RT 02</h2>
+            <button class="resident-map-preview" type="button" data-map-open aria-haspopup="dialog" aria-controls="map-dialog">
+                <img src="@Url.Action("Denah", "Media")" alt="Denah lingkungan RT 02" width="454" height="450" /><span>Perbesar denah</span>
+            </button>
+        </section>
+        <form class="admin-management__card admin-management__form" asp-action="GantiDenah" method="post" enctype="multipart/form-data">
+            <h2>Ganti gambar denah</h2>
+            <div asp-validation-summary="All" role="alert"></div>
+            <label class="admin-management__field"><span>Gambar denah</span><input name="photo" type="file" accept="image/jpeg,image/png" required /><small>JPG atau PNG, maksimal 5 MB. Gambar yang disimpan langsung ditampilkan kepada warga.</small></label>
+            <button class="admin-management__button" type="submit">Simpan Gambar Denah</button>
+        </form>
+    </div>
+    <section class="admin-management__card">
+        <header class="admin-management__heading"><h2>Lokasi di lingkungan RT</h2><a asp-action="UbahLokasi" class="admin-management__button">Tambah Lokasi</a></header>
+        <div class="admin-management__table-wrap"><table class="admin-management__table">
+            <thead><tr><th>Nama lokasi</th><th>Kategori</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+            <tbody>
+            @foreach (var location in Model)
+            {
+                <tr><th scope="row">@location.Name</th><td>@location.Category</td><td class="gallery-description">@location.Description</td><td><a asp-action="UbahLokasi" asp-route-id="@location.Id" class="admin-management__row-action">Ubah</a> <a asp-action="HapusLokasi" asp-route-id="@location.Id" class="admin-management__row-action">Hapus</a></td></tr>
+            }
+            @if (Model.Count == 0) { <tr><td colspan="4">Belum ada lokasi yang ditambahkan.</td></tr> }
+            </tbody>
+        </table></div>
+    </section>
+    <dialog id="map-dialog" class="map-dialog" aria-labelledby="map-dialog-title">
+        <div class="map-dialog__header"><h2 id="map-dialog-title">Denah lingkungan RT 02</h2><button class="button button--quiet" type="button" data-map-close>Tutup</button></div>
+        <div class="map-dialog__image-wrap"><img src="@Url.Action("Denah", "Media")" alt="Denah lingkungan RT 02 dalam ukuran besar" /></div>
+    </dialog>
+</section>

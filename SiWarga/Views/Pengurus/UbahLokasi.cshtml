@@ -1,0 +1,16 @@
+@model MapLocationForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Tambah Lokasi" : "Ubah Lokasi";
+}
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">@ViewData["Title"]</h1></header>
+    <form class="admin-management__card admin-management__form" asp-action="UbahLokasi" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field"><span>Nama lokasi</span><input asp-for="Name" maxlength="100" required /></label>
+        <label class="admin-management__field"><span>Kategori</span><input asp-for="Category" maxlength="50" placeholder="Contoh: Fasilitas umum" required /></label>
+        <label class="admin-management__field"><span>Keterangan lokasi (opsional)</span><textarea asp-for="Description" rows="4"></textarea></label>
+        <div class="admin-management__actions"><a asp-action="DenahRt" class="admin-management__button admin-management__button--outline">Batal</a><button class="admin-management__button" type="submit">Simpan Lokasi</button></div>
+    </form>
+</section>
