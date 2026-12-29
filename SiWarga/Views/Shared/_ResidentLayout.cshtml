@@ -49,10 +49,10 @@
                         <time datetime="2026-11-12">12 November 2026</time>
                     </div>
                 </div>
-                <div class="resident-profile" aria-label="Afzal Mawla Ustara, Warga">
+                <div class="resident-profile" aria-label="@(User.Identity?.Name ?? "Warga"), Warga">
                     <span class="resident-profile__avatar" aria-hidden="true">AM</span>
                     <span class="resident-profile__copy">
-                        <strong>Afzal Mawla Ustara</strong>
+                        <strong>@(User.Identity?.Name ?? "Warga")</strong>
                         <span>Warga</span>
                     </span>
                     <svg class="resident-profile__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -112,7 +112,9 @@
             <p id="resident-logout-description">Keluar dari dashboard warga dan kembali ke halaman beranda?</p>
             <div class="resident-logout-dialog__actions">
                 <button class="resident-logout-dialog__cancel" type="button" data-logout-cancel>Batal</button>
-                <button class="resident-logout-dialog__confirm" type="button" data-logout-confirm>Logout</button>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="resident-logout-dialog__confirm" type="submit">Logout</button>
+                </form>
             </div>
         </div>
     </dialog>

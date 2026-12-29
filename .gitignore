@@ -25,3 +25,8 @@ TestResults/
 *.db
 *.sqlite
 *.sqlite3
+
+# Database dan media lokal
+**/App_Data/
+*.mdf
+*.ldf

@@ -1,0 +1,12 @@
+@model DeleteContentForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hapus Konten";
+}
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">Hapus Konten</h1></header>
+    <form class="admin-management__card admin-management__form" asp-action="@Model.DeleteAction" asp-route-id="@Model.Id" method="post">
+        <p>Hapus <strong>@Model.Title</strong>? Konten ini akan dihapus dari halaman warga.</p>
+        <div class="admin-management__actions"><a asp-action="@Model.BackAction" class="admin-management__button admin-management__button--outline">Batal</a><button class="admin-management__button" type="submit">Ya, Hapus</button></div>
+    </form>
+</section>

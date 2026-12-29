@@ -1,0 +1,102 @@
+@using System.Globalization
+@model IReadOnlyList<AdminLetterSubmission>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Pelayanan Surat";
+    var culture = CultureInfo.GetCultureInfo("id-ID");
+    var filters = new (string Key, string Label)[]
+    {
+        ("all", "Semua"), ("pending", "Menunggu Pemeriksaan"), ("revision", "Perlu Perbaikan"),
+        ("processing", "Diproses"), ("complete", "Selesai")
+    };
+}
+
+<section class="admin-management" data-review-panel data-initial-filter="all">
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">Daftar Pengajuan Surat</h1>
+        <p>Tinjau pengajuan dan kelengkapan dokumen dari warga.</p>
+    </header>
+
+    <div class="admin-management__toolbar">
+        <div class="admin-management__filters" role="group" aria-label="Status pengajuan">
+            @foreach (var filter in filters)
+            {
+                <button type="button" class="admin-management__filter" data-review-filter="@filter.Key" data-filter-label="@filter.Label"
+                        aria-pressed="@(filter.Key == "all" ? "true" : "false")">@filter.Label</button>
+            }
+        </div>
+        <label class="admin-management__search">
+            <span class="visually-hidden">Cari nama atau jenis surat</span>
+            <input type="search" placeholder="Cari nama atau jenis surat..." data-review-search />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        </label>
+    </div>
+
+    <section class="admin-management__card" aria-label="Daftar pengajuan">
+        <div class="admin-management__table-wrap" tabindex="0" role="region" aria-label="Tabel pengajuan surat">
+            <table class="admin-management__table">
+                <thead><tr><th scope="col">Tanggal</th><th scope="col">Pemohon</th><th scope="col">Jenis Surat</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr data-review-row="@item.Id" data-status="@item.Status" data-search-value="@item.Applicant @item.LetterType">
+                            <td><time datetime="@item.Date.ToString("yyyy-MM-dd")">@item.Date.ToString("d MMM yyyy", culture)</time></td>
+                            <th scope="row">@item.Applicant</th>
+                            <td>@item.LetterType</td>
+                            <td><span class="admin-management__badge" data-review-badge data-state="@item.Status">@filters.First(filter => filter.Key == item.Status).Label</span></td>
+                            <td><button type="button" class="admin-management__row-action" data-review-select aria-controls="letter-@item.Id" aria-expanded="false" aria-label="Detail pengajuan @item.Applicant">Detail</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="admin-management__empty" data-review-empty hidden>Belum ada pengajuan yang cocok.</p>
+    </section>
+
+    <p class="admin-management__feedback" data-management-feedback role="status"></p>
+    @foreach (var item in Model)
+    {
+        <section id="letter-@item.Id" class="admin-management__card admin-management__details"
+                 data-review-detail="@item.Id" aria-labelledby="letter-title-@item.Id" hidden>
+            <div class="admin-management__section-heading">
+                <h2 id="letter-title-@item.Id" tabindex="-1">Detail Pengajuan</h2>
+                <span class="admin-management__badge" data-review-badge data-state="@item.Status">@filters.First(filter => filter.Key == item.Status).Label</span>
+            </div>
+            <div class="admin-management__letter-grid">
+                <div class="admin-management__identity">
+                    <span class="admin-management__icon admin-management__icon--blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7" /></svg>
+                    </span>
+                    <dl class="admin-management__facts">
+                        <dt>Jenis Surat</dt><dd>@item.LetterType</dd>
+                        <dt>Pemohon</dt><dd>@item.Applicant</dd>
+                        <dt>Tanggal</dt><dd>@item.Date.ToString("d MMM yyyy", culture)</dd>
+                    </dl>
+                </div>
+                <div class="admin-management__documents">
+                    <strong>Dokumen contoh</strong>
+                    <ul>
+                        @foreach (var documentName in item.DocumentNames)
+                        {
+                            <li>@documentName</li>
+                        }
+                    </ul>
+                </div>
+                <label class="admin-management__field" data-note-editor>
+                    <span>Catatan admin</span>
+                    <textarea placeholder="Tulis catatan untuk warga..." maxlength="240" data-note-input>@item.Note</textarea>
+                </label>
+                <div class="admin-management__note" data-note-readout hidden>
+                    <strong>Catatan admin</strong>
+                    <p data-note-text>@item.Note</p>
+                </div>
+            </div>
+            <div class="admin-management__actions">
+                <button type="button" class="admin-management__button admin-management__button--warning" data-review-to="revision" data-from="pending processing" data-requires-note>Minta Perbaikan</button>
+                <button type="button" class="admin-management__button" data-review-to="processing" data-from="pending revision">Proses Surat</button>
+                <button type="button" class="admin-management__button admin-management__button--outline" data-review-to="complete" data-from="processing">Selesaikan</button>
+            </div>
+        </section>
+    }
+    <p class="admin-dashboard-preview-note">Data dan nama dokumen hanya contoh. Perubahan status dan catatan berlaku selama pratinjau.</p>
+</section>

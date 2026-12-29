@@ -1,0 +1,11 @@
+@model AppointmentReviewForm
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Tindak Lanjut Janji Temu"; }
+<section class="admin-management"><header class="admin-dashboard-intro"><h1 class="resident-main__title">Tindak Lanjut Janji Temu</h1></header>
+<form asp-action="UbahJanjiTemu" method="post" class="admin-management__card admin-management__form">
+<input asp-for="Id" type="hidden" /><input asp-for="OriginalStatus" type="hidden" />
+<div asp-validation-summary="All" role="alert"></div>
+<label class="admin-management__field"><span>Tanggal pertemuan</span><input asp-for="Date" type="date" required /></label>
+<label class="admin-management__field"><span>Waktu pertemuan (WIB)</span><input asp-for="Time" type="time" required /></label>
+<label class="admin-management__field"><span>Status</span><select asp-for="Status"><option value="pending">Menunggu</option><option value="approved">Terjadwal</option><option value="rejected">Ditolak</option><option value="complete">Selesai</option></select></label>
+<div class="admin-management__actions"><a asp-action="JanjiTemu" class="admin-management__button admin-management__button--outline">Batal</a><button class="admin-management__button" type="submit">Simpan Tindak Lanjut</button></div>
+</form></section>

@@ -1,79 +1,58 @@
+@model RegistrationForm
 @{
     ViewData["Title"] = "Daftar";
 }
 
 <section class="auth-panel auth-panel--register" aria-labelledby="register-title">
     <h1 id="register-title">Pendaftaran Akun Warga</h1>
-    <p class="auth-panel__intro">Lengkapi data berikut untuk membuat akun. Akun akan aktif setelah diverifikasi oleh admin RT.</p>
+    <p class="auth-panel__intro">Lengkapi data berikut untuk membuat akun. Akun akan aktif setelah diverifikasi oleh Admin RT.</p>
 
-    <form class="auth-form" method="post" action="#" data-ui-only-form data-register-form>
+    <form class="auth-form" method="post" asp-action="Daftar" data-account-check-url="@Url.Action("CekPendaftaran")">
+        <div asp-validation-summary="All" role="alert"></div>
         <div class="form-field">
-            <label for="nik">NIK</label>
-            <input class="form-input"
-                   id="nik"
-                   name="nik"
-                   type="text"
-                   inputmode="numeric"
-                   placeholder="Masukkan NIK"
-                   autocomplete="off"
-                   required />
+            <label asp-for="Nik">NIK</label>
+            <input asp-for="Nik" class="form-input" inputmode="numeric" maxlength="16" pattern="[0-9]{16}" autocomplete="off" required />
         </div>
         <div class="form-field">
-            <label for="nomor-kk">Nomor KK</label>
-            <input class="form-input"
-                   id="nomor-kk"
-                   name="nomorKk"
-                   type="text"
-                   inputmode="numeric"
-                   placeholder="Masukkan nomor KK"
-                   autocomplete="off"
-                   required />
+            <label asp-for="Name">Nama lengkap</label>
+            <input asp-for="Name" class="form-input" autocomplete="name" maxlength="100" required />
         </div>
         <div class="form-field">
-            <label for="full-name">Nama Lengkap</label>
-            <input class="form-input"
-                   id="full-name"
-                   name="fullName"
-                   type="text"
-                   placeholder="Masukkan nama lengkap"
-                   autocomplete="name"
-                   required />
+            <label asp-for="Address">Alamat</label>
+            <textarea asp-for="Address" class="form-input" autocomplete="street-address" maxlength="500" required></textarea>
         </div>
         <div class="form-field">
-            <label for="register-username">Username</label>
-            <input class="form-input"
-                   id="register-username"
-                   name="username"
-                   type="text"
-                   placeholder="Buat username"
-                   autocomplete="username"
-                   required />
+            <label asp-for="BirthDate">Tanggal lahir</label>
+            <input asp-for="BirthDate" class="form-input" type="date" autocomplete="bday" required />
         </div>
         <div class="form-field">
-            <label for="new-password">Kata Sandi</label>
-            <input class="form-input"
-                   id="new-password"
-                   name="password"
-                   type="password"
-                   placeholder="Buat kata sandi"
-                   autocomplete="new-password"
-                   data-password
-                   required />
+            <label asp-for="Phone">Nomor telepon</label>
+            <input asp-for="Phone" class="form-input" type="tel" autocomplete="tel" maxlength="15" required />
         </div>
         <div class="form-field">
-            <label for="confirm-password">Konfirmasi Kata Sandi</label>
-            <input class="form-input"
-                   id="confirm-password"
-                   name="confirmPassword"
-                   type="password"
-                   placeholder="Ulangi kata sandi"
-                   autocomplete="new-password"
-                   data-password-confirm
-                   required />
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" class="form-input" type="email" autocomplete="email" maxlength="100" aria-describedby="registration-email-feedback" required />
+            <span asp-validation-for="Email" class="registration-feedback" id="registration-email-feedback" aria-live="polite"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Username">Username</label>
+            <input asp-for="Username" class="form-input" autocomplete="username" maxlength="50" aria-describedby="registration-username-feedback" required />
+            <span asp-validation-for="Username" class="registration-feedback" id="registration-username-feedback" aria-live="polite"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Password">Kata sandi</label>
+            <input asp-for="Password" class="form-input" autocomplete="new-password" minlength="12" maxlength="128" required />
+        </div>
+        <div class="form-field">
+            <label asp-for="ConfirmPassword">Konfirmasi kata sandi</label>
+            <input asp-for="ConfirmPassword" class="form-input" autocomplete="new-password" minlength="12" maxlength="128" required />
         </div>
         <button class="button button--primary" type="submit">Daftar</button>
     </form>
 
-    <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
     <p class="auth-panel__footer">Sudah punya akun? <a asp-controller="Account" asp-action="Login">Masuk sekarang</a></p>
 </section>
+
+@section Scripts {
+    <script src="~/js/registration-validation.js" asp-append-version="true"></script>
+}

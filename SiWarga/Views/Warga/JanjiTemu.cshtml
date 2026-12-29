@@ -1,95 +1,19 @@
-@{
-    Layout = "_ResidentLayout";
-    ViewData["Title"] = "Janji Temu dengan Ketua RT";
+@using System.Globalization
+@model ResidentAppointments
+@{ Layout = "_ResidentLayout"; ViewData["Title"] = "Sapa Pak RT & Janji Temu"; }
+<header class="resident-appointment-intro"><h1 class="resident-main__title">Sapa Pak RT &amp; Janji Temu</h1><p>Sampaikan pertanyaan atau kebutuhan Anda beserta usulan waktu pertemuan. Jadwal menunggu konfirmasi pengurus.</p></header>
+@if (TempData["AppointmentMessage"] is string message) { <p role="status">@message</p> }
+<section class="resident-appointment-card">
+<form asp-action="JanjiTemu" method="post" class="resident-appointment-form">
+<div asp-validation-summary="All" role="alert"></div>
+<div class="resident-appointment-field"><label for="Purpose">Pertanyaan / keperluan</label><textarea id="Purpose" name="Purpose" rows="4" required>@Model.Form.Purpose</textarea></div>
+<div class="resident-appointment-field"><label for="Date">Usulan tanggal</label><input id="Date" name="Date" type="date" value="@Model.Form.Date?.ToString("yyyy-MM-dd")" required /></div>
+<div class="resident-appointment-field"><label for="Time">Usulan waktu (WIB)</label><input id="Time" name="Time" type="time" value="@Model.Form.Time?.ToString("HH:mm")" required /></div>
+<button class="resident-appointment-submit" type="submit">Kirim Pengajuan</button>
+</form></section>
+<section class="resident-appointment-card"><h2>Riwayat pengajuan saya</h2>
+@if (Model.Items.Count == 0) { <p>Belum ada pengajuan.</p> }
+@foreach (var item in Model.Items) {
+<article class="appointment-history"><h3>@item.Date.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("id-ID")) · @item.Time.ToString("HH:mm") WIB</h3><p class="gallery-description">@item.Purpose</p><p><strong>@AppointmentStatus.Label(item.Status)</strong></p></article>
 }
-
-<header class="resident-appointment-intro">
-    <h1 class="resident-main__title">Janji Temu dengan Ketua RT</h1>
-    <p>Ajukan janji temu untuk berkonsultasi atau menyampaikan keperluan Anda.</p>
-</header>
-
-<div class="resident-appointment-top-grid">
-    <section class="resident-appointment-card" aria-label="Formulir janji temu">
-        <form class="resident-appointment-form" data-appointment-form>
-            <div class="resident-appointment-field">
-                <label for="appointment-date">Tanggal Temu</label>
-                <input id="appointment-date" name="date" type="date" value="2025-07-18" required />
-            </div>
-            <div class="resident-appointment-field">
-                <label for="appointment-time">Waktu Temu</label>
-                <select id="appointment-time" name="time" required>
-                    <option value="10.00–11.00 WIB">10.00–11.00 WIB</option>
-                    <option value="13.00–14.00 WIB">13.00–14.00 WIB</option>
-                    <option value="15.00–16.00 WIB">15.00–16.00 WIB</option>
-                </select>
-            </div>
-            <div class="resident-appointment-field">
-                <label for="appointment-purpose">Keperluan</label>
-                <textarea id="appointment-purpose" name="purpose" rows="2" required>konsultasi terkait pengajuan surat keterangan usaha.</textarea>
-            </div>
-            <button class="resident-appointment-submit" type="submit">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m21 3-7.5 18-3.6-7.9L2 9.5 21 3Z" /><path d="M10 13 21 3" /></svg>
-                Kirim Pengajuan
-            </button>
-        </form>
-    </section>
-
-    <aside class="resident-appointment-card resident-appointment-alternative" aria-labelledby="appointment-alternative-title">
-        <h2 id="appointment-alternative-title">Alternatif Lain</h2>
-        <span class="resident-appointment-whatsapp-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" focusable="false"><path d="M16 3.5a12 12 0 0 0-10.3 18.2L4 28l6.5-1.7A12 12 0 1 0 16 3.5Z" /><path d="M12.2 10.1c-.3-.7-.6-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.5-1.5 3.7s1.5 4.3 1.7 4.6 2.9 4.6 7.1 6.2c3.5 1.4 4.2 1.1 5 .9.8-.2 2.5-1 2.9-2 .4-1 .4-1.8.3-2s-.4-.3-.8-.5l-2.8-1.3c-.4-.2-.7-.2-1 .2-.3.4-1.1 1.3-1.4 1.6-.3.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2a12 12 0 0 1-2.2-2.8c-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.5-.7.1-.3.1-.5 0-.7l-1.3-2.9Z" /></svg>
-        </span>
-        <p>Hubungi Ketua RT secara langsung melalui WhatsApp untuk respons lebih cepat.</p>
-        <button class="resident-appointment-whatsapp-button" type="button" data-appointment-whatsapp>
-            Chat via WhatsApp
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6m0-6-9 9" /><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" /></svg>
-        </button>
-    </aside>
-</div>
-
-<div class="resident-appointment-bottom-grid">
-    <section class="resident-appointment-card resident-appointment-schedule" aria-labelledby="appointment-schedule-title">
-        <h2 id="appointment-schedule-title">Jadwal &amp; Panduan Pertemuan</h2>
-        <div class="resident-appointment-schedule-grid">
-            <article class="resident-appointment-day">
-                <h3><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18" /></svg>Senin</h3>
-                <p><strong>13.00 - 17.00</strong><br />WIB</p>
-                <p class="resident-appointment-location">Pos RT</p>
-                <span class="resident-appointment-availability"><i aria-hidden="true"></i>Tersedia</span>
-            </article>
-            <article class="resident-appointment-day">
-                <h3><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18" /></svg>Rabu</h3>
-                <p><strong>10.00 - 13.00</strong><br />WIB</p>
-                <p class="resident-appointment-location">Balai RT</p>
-                <span class="resident-appointment-availability"><i aria-hidden="true"></i>Tersedia</span>
-            </article>
-            <article class="resident-appointment-day">
-                <h3><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18" /></svg>Sabtu</h3>
-                <p><strong>09.00 - 15.00</strong><br />WIB</p>
-                <p class="resident-appointment-location">Balai RT</p>
-                <span class="resident-appointment-availability"><i aria-hidden="true"></i>Tersedia</span>
-            </article>
-        </div>
-    </section>
-
-    <aside class="resident-appointment-card resident-appointment-preparation" aria-labelledby="appointment-preparation-title">
-        <h2 id="appointment-preparation-title">Siapkan Sebelum Bertemu</h2>
-        <p class="resident-appointment-preparation__intro">Agar konsultasi lebih lancar</p>
-        <ol>
-            <li><span aria-hidden="true">1</span>Siapkan berkas yang diperlukan</li>
-            <li><span aria-hidden="true">2</span>Catat hal yang ingin ditanyakan atau disampaikan</li>
-        </ol>
-        <div class="resident-appointment-location-note">
-            <h3>Lokasi &amp; Durasi</h3>
-            <p><span aria-hidden="true"></span><span>Balai RT / Pos RT<br />Sekitar 15 hingga 30 menit</span></p>
-        </div>
-    </aside>
-</div>
-
-<dialog class="resident-appointment-dialog" id="resident-appointment-dialog" aria-labelledby="appointment-dialog-title" aria-describedby="appointment-dialog-message">
-    <div class="resident-appointment-dialog__content">
-        <h2 id="appointment-dialog-title">Informasi Janji Temu</h2>
-        <p id="appointment-dialog-message" data-appointment-dialog-message></p>
-        <button type="button" data-appointment-dialog-close>Tutup</button>
-    </div>
-</dialog>
+</section>

@@ -1,0 +1,21 @@
+@model GalleryForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Tambah Foto" : "Ubah Dokumentasi";
+}
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">@ViewData["Title"]</h1></header>
+    <form class="admin-management__card admin-management__form" asp-action="UbahDokumentasi" method="post" enctype="multipart/form-data">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field"><span>Judul kegiatan</span><input asp-for="Title" maxlength="100" required /></label>
+        <label class="admin-management__field"><span>Deskripsi (opsional)</span><textarea asp-for="Description" rows="4"></textarea></label>
+        <label class="admin-management__field"><span>Tanggal kegiatan</span><input asp-for="TakenOn" type="date" required /></label>
+        @if (Model.HasPhoto) { <img class="gallery-photo gallery-photo--preview" src="@Url.Action("Foto", "Media", new { id = Model.Id })" alt="Foto kegiatan saat ini" /> }
+        <label class="admin-management__field"><span>@(Model.HasPhoto ? "Ganti foto (opsional)" : "Foto kegiatan")</span><input asp-for="Photo" type="file" accept="image/jpeg,image/png" required="@(!Model.HasPhoto)" /><small>JPG atau PNG, maksimal 5 MB.</small></label>
+        <div class="admin-management__actions">
+            <a asp-action="Dokumentasi" class="admin-management__button admin-management__button--outline">Batal</a>
+            <button type="submit" class="admin-management__button">Simpan Dokumentasi</button>
+        </div>
+    </form>
+</section>

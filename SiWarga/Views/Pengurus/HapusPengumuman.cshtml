@@ -1,0 +1,19 @@
+@using SiWarga.Data
+@model Announcement
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Hapus Pengumuman";
+}
+
+<section class="admin-management">
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">Hapus Pengumuman</h1>
+    </header>
+    <form class="admin-management__card admin-management__form" asp-action="HapusPengumuman" asp-route-id="@Model.Id" method="post">
+        <p>Hapus pengumuman <strong>@Model.Title</strong> dari daftar Admin RT dan halaman warga?</p>
+        <div class="admin-management__actions">
+            <a asp-action="Pengumuman" class="admin-management__button admin-management__button--outline">Batal</a>
+            <button type="submit" class="admin-management__button admin-management__button--danger">Hapus Pengumuman</button>
+        </div>
+    </form>
+</section>
