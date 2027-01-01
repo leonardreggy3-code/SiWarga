@@ -1,9 +1,11 @@
+@using SiWarga.Data
+@model IReadOnlyList<Announcement>
 @{
     Layout = "_ResidentLayout";
     ViewData["Title"] = "Dashboard Warga";
 }
 
-<h1 class="resident-main__title resident-dashboard__title">Selamat Datang, Afzal Mawla Ustara</h1>
+<h1 class="resident-main__title resident-dashboard__title">Selamat Datang, @(User.Identity?.Name ?? "Warga")</h1>
 
 <section class="resident-summary-grid" aria-label="Ringkasan layanan warga">
     <article class="resident-summary-card">
@@ -49,32 +51,7 @@
 <section class="resident-announcements" id="pengumuman-terbaru" aria-labelledby="resident-announcements-title">
     <header class="resident-announcements__header">
         <h2 id="resident-announcements-title">Pengumuman Terbaru</h2>
-        <a href="#pengumuman-terbaru">Lihat Semua</a>
+        <a asp-action="Pengumuman">Lihat Semua</a>
     </header>
-    <div class="resident-announcements__grid">
-        <article class="resident-announcement-card">
-            <span class="resident-announcement-card__tag resident-announcement-card__tag--urgent">Penting!</span>
-            <h3>Pengumuman pertemuan warga</h3>
-            <p>Warga RT 02 diharapkan berkumpul di pos RT untuk mengikuti rapat bersama.</p>
-            <time datetime="2026-11-12">12 November 2026</time>
-        </article>
-        <article class="resident-announcement-card">
-            <span class="resident-announcement-card__tag resident-announcement-card__tag--info">Pemberitahuan</span>
-            <h3>Penyemprotan Obat Nyamuk</h3>
-            <p>Penyemprotan dilakukan di lingkungan RT 02. Mohon mengamankan barang di luar rumah.</p>
-            <time datetime="2026-10-28">28 Oktober 2026</time>
-        </article>
-        <article class="resident-announcement-card">
-            <span class="resident-announcement-card__tag resident-announcement-card__tag--event">Kegiatan</span>
-            <h3>Kegiatan Kerja Bakti</h3>
-            <p>Warga bergotong royong membersihkan lingkungan dan merapikan saluran air.</p>
-            <time datetime="2026-11-10">10 November 2026</time>
-        </article>
-        <article class="resident-announcement-card">
-            <span class="resident-announcement-card__tag resident-announcement-card__tag--event">Kegiatan</span>
-            <h3>Senam Aerobik Bersama</h3>
-            <p>Senam bersama di lapangan RT 02, setiap hari Minggu pukul 08.00–10.00.</p>
-            <time datetime="2026-10-30">30 Oktober 2026</time>
-        </article>
-    </div>
+    <partial name="_AnnouncementCards" model="Model" />
 </section>

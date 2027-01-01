@@ -1,0 +1,32 @@
+@model ResidentEditorForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Tambah Data Penduduk" : "Ubah Data Penduduk";
+}
+
+<section class="admin-management">
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">@ViewData["Title"]</h1>
+    </header>
+    <form class="admin-management__card admin-management__form" asp-action="UbahPenduduk" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field"><span>NIK</span><input asp-for="Nik" inputmode="numeric" maxlength="16" pattern="[0-9]{16}" required /></label>
+        <label class="admin-management__field"><span>Nama lengkap</span><input asp-for="Name" maxlength="100" required /></label>
+        <label class="admin-management__field"><span>Alamat</span><textarea asp-for="Address" maxlength="500" required></textarea></label>
+        <label class="admin-management__field"><span>Nomor telepon</span><input asp-for="Phone" type="tel" maxlength="15" required /></label>
+        <label class="admin-management__field"><span>Tanggal lahir</span><input asp-for="BirthDate" type="date" required /></label>
+        <label class="admin-management__field">
+            <span>Status</span>
+            <select asp-for="Status" required>
+                <option value="active">Aktif</option>
+                <option value="pending">Menunggu</option>
+                <option value="inactive">Nonaktif</option>
+            </select>
+        </label>
+        <div class="admin-management__actions">
+            <a asp-action="DataPenduduk" class="admin-management__button admin-management__button--outline">Batal</a>
+            <button type="submit" class="admin-management__button">Simpan</button>
+        </div>
+    </form>
+</section>

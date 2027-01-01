@@ -1,88 +1,17 @@
-@model SiWarga.Models.LetterRequestHistoryViewModel
-@{
-    Layout = "_ResidentLayout";
-    ViewData["Title"] = "Riwayat Pengajuan Surat";
-    var selected = Model.Requests.First(request => request.Id == Model.SelectedRequestId);
-}
-
-<header class="resident-history-intro">
-    <h1 class="resident-main__title">Riwayat Pengajuan Surat</h1>
-    <p>Berikut daftar pengajuan surat yang pernah Anda ajukan.</p>
-</header>
-
-<section class="resident-history-card" aria-label="Daftar riwayat pengajuan surat">
-    <div class="resident-history-table-wrap">
-        <table class="resident-history-table">
-            <thead>
-                <tr>
-                    <th scope="col">Tanggal</th>
-                    <th scope="col">Jenis Surat</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var request in Model.Requests)
-                {
-                    <tr>
-                        <td data-label="Tanggal">@request.SubmittedDate</td>
-                        <td data-label="Jenis Surat">@request.Type</td>
-                        <td data-label="Status">
-                            <span class="resident-history-status-pill resident-history-status-pill--@request.StatusKey">@request.Status</span>
-                        </td>
-                        <td data-label="Aksi">
-                            <a class="resident-history-detail"
-                               asp-controller="Warga"
-                               asp-action="DetailSurat"
-                               asp-route-id="@request.Id"
-                               aria-label="Lihat detail @request.Type">
-                                Lihat Detail
-                            </a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<section class="resident-history-timeline-card" aria-labelledby="history-status-title"
-         data-history-timeline
-         data-status="@selected.StatusKey"
-         data-progress="@selected.ProgressStep"
-         style="--history-progress: @(selected.ProgressStep * 33.333)%">
-    <h2 id="history-status-title">Status Pengajuan Terpilih</h2>
-    <p class="resident-history-selected" data-history-selected>@selected.Type · @selected.Status</p>
-
-    <div class="resident-history-timeline" role="list" aria-label="Tahapan pengajuan surat">
-        <div class="resident-history-timeline__track" aria-hidden="true"><span data-history-progress-line></span></div>
-        <div class="resident-history-step is-complete" role="listitem" data-history-step="0">
-            <span class="resident-history-step__marker" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7" /></svg>
-            </span>
-            <strong>Diajukan</strong>
-            <span class="resident-history-step__description"><span data-history-date>@selected.SubmittedDate</span><br /><span data-history-time>@selected.SubmittedTime</span></span>
-        </div>
-        <div class="resident-history-step @(selected.ProgressStep == 1 ? "is-current" : selected.ProgressStep > 1 ? "is-complete" : string.Empty)" role="listitem" data-history-step="1">
-            <span class="resident-history-step__marker" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></svg>
-            </span>
-            <strong>Diperiksa</strong>
-            <span class="resident-history-step__description" data-history-review>@selected.ReviewMessage</span>
-        </div>
-        <div class="resident-history-step @(selected.ProgressStep == 2 ? "is-current" : selected.ProgressStep > 2 ? "is-complete" : string.Empty)" role="listitem" data-history-step="2">
-            <span class="resident-history-step__marker" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v3m0 12v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M3 12h3m12 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" /><circle cx="12" cy="12" r="4" /></svg>
-            </span>
-            <strong>Diproses</strong>
-            <span class="resident-history-step__description" data-history-processing>Menunggu pemrosesan.</span>
-        </div>
-        <div class="resident-history-step @(selected.ProgressStep == 3 ? "is-current" : string.Empty)" role="listitem" data-history-step="3">
-            <span class="resident-history-step__marker" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4.5 4.5L19 7" /></svg>
-            </span>
-            <strong>Selesai</strong>
-            <span class="resident-history-step__description" data-history-completed>Surat diterbitkan dan dapat diambil.</span>
-        </div>
-    </div>
-</section>
+@model IReadOnlyList<SiWarga.Data.LetterRequest>
+@using SiWarga.Data
+@using System.Globalization
+@{ Layout = "_ResidentLayout"; ViewData["Title"] = "Riwayat Pengajuan Surat"; var culture = CultureInfo.GetCultureInfo("id-ID"); }
+<header class="resident-history-intro"><h1 class="resident-main__title">Riwayat Pengajuan Surat</h1><p>Daftar pengajuan surat milik Anda.</p></header>
+<section class="resident-history-card" aria-label="Daftar riwayat pengajuan surat"><div class="resident-history-table-wrap"><table class="resident-history-table">
+    <thead><tr><th scope="col">Tanggal</th><th scope="col">Jenis Surat</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+    <tbody>
+        @if (Model.Count == 0) { <tr><td colspan="4">Belum ada pengajuan surat.</td></tr> }
+        @foreach (var request in Model) {
+            <tr><td data-label="Tanggal">@request.SubmittedAt.ToString("dd MMM yyyy HH:mm", culture) WIB</td>
+                <td data-label="Jenis Surat">@request.LetterType.Name</td>
+                <td data-label="Status"><span class="resident-history-status-pill resident-history-status-pill--@request.Status">@LetterStatus.Label(request.Status)</span></td>
+                <td data-label="Aksi"><a class="resident-history-detail" asp-action="DetailSurat" asp-route-id="@request.Id">Lihat Detail</a></td></tr>
+        }
+    </tbody>
+</table></div></section>

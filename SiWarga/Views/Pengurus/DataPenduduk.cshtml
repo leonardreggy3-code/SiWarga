@@ -1,0 +1,57 @@
+@using SiWarga.Data
+@model IReadOnlyList<Resident>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Data Penduduk";
+}
+
+<section class="admin-management">
+    <header class="admin-dashboard-intro admin-management__heading">
+        <div>
+            <h1 class="resident-main__title">Data Penduduk</h1>
+            <p>Kelola data penduduk RT.</p>
+        </div>
+        <a asp-action="UbahPenduduk" class="admin-management__button">Tambah Data</a>
+    </header>
+
+    @if (TempData["AdminMessage"] is string message)
+    {
+        <p class="admin-management__feedback" role="status">@message</p>
+    }
+
+    <form class="admin-management__toolbar admin-management__toolbar--inline" asp-action="DataPenduduk" method="get">
+        <label class="admin-management__search">
+            <span class="visually-hidden">Cari nama atau NIK</span>
+            <input type="search" name="cari" value="@ViewData["Search"]" placeholder="Cari nama atau NIK" />
+        </label>
+        <button type="submit" class="admin-management__button">Cari</button>
+    </form>
+
+    <section class="admin-management__card" aria-label="Daftar penduduk">
+        @if (Model.Count == 0)
+        {
+            <p class="admin-management__empty">Belum ada penduduk yang cocok.</p>
+        }
+        else
+        {
+            <div class="admin-management__table-wrap" tabindex="0" role="region" aria-label="Tabel data penduduk">
+                <table class="admin-management__table">
+                    <thead><tr><th scope="col">NIK</th><th scope="col">Nama lengkap</th><th scope="col">Alamat</th><th scope="col">Telepon</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+                    <tbody>
+                        @foreach (var resident in Model)
+                        {
+                            <tr>
+                                <td>@resident.Nik</td>
+                                <th scope="row">@resident.Name</th>
+                                <td>@resident.Address</td>
+                                <td>@resident.Phone</td>
+                                <td><span class="admin-management__badge" data-state="@resident.Status">@(resident.Status == ResidentStatus.Active ? "Aktif" : resident.Status == ResidentStatus.Pending ? "Menunggu" : "Nonaktif")</span></td>
+                                <td><a asp-action="UbahPenduduk" asp-route-id="@resident.Id" class="admin-management__row-action">Ubah</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</section>

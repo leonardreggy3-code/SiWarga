@@ -1,0 +1,8 @@
+@model string
+@using SiWarga.Security
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Dashboard Pengurus";
+var links = new[] { ("accounts","Verifikasi Akun","VerifikasiAkun"), ("residents","Data Penduduk","DataPenduduk"), ("letters","Pelayanan Surat","PelayananSurat"), ("appointments","Janji Temu","JanjiTemu"), ("aid","Data Bansos","DataBansos"), ("announcements","Pengumuman","Pengumuman"), ("gallery","Dokumentasi","Dokumentasi"), ("map","Denah RT","DenahRt"), ("inventory","Inventaris & Peminjaman","Inventaris"), ("cash","Buku Kas","BukuKas") }; }
+<header class="admin-dashboard-intro"><h1 class="resident-main__title">Dashboard Pengurus</h1><p>@Model · menu sesuai kewenangan akun Anda.</p></header>
+<div class="staff-dashboard-links">@foreach(var link in links.Where(x => StaffPermissions.Allows(Model,x.Item1))) { <a asp-action="@link.Item3">@link.Item2 <span aria-hidden="true">→</span></a> }
+@if(StaffPermissions.Allows(Model,"technical")) { <a asp-controller="Account" asp-action="Teknis">Pengaturan teknis <span aria-hidden="true">→</span></a> }
+<a asp-controller="Account" asp-action="Pengaturan">Pengaturan akun <span aria-hidden="true">→</span></a></div>

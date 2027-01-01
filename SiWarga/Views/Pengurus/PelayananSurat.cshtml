@@ -1,0 +1,19 @@
+@model IReadOnlyList<SiWarga.Data.LetterRequest>
+@using SiWarga.Data
+@using System.Globalization
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Pelayanan Surat"; var culture = CultureInfo.GetCultureInfo("id-ID"); }
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">Daftar Pengajuan Surat</h1><p>Tinjau pengajuan dan kelengkapan dokumen dari warga.</p></header>
+    @if (TempData["AdminMessage"] is string message) { <p role="status">@message</p> }
+    <section class="admin-management__card"><div class="admin-management__table-wrap"><table class="admin-management__table">
+        <thead><tr><th scope="col">Tanggal</th><th scope="col">Pemohon</th><th scope="col">Jenis Surat</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+        <tbody>
+            @if (Model.Count == 0) { <tr><td colspan="5">Belum ada pengajuan surat.</td></tr> }
+            @foreach (var item in Model) {
+                <tr><td>@item.SubmittedAt.ToString("dd MMM yyyy HH:mm", culture) WIB</td><th scope="row">@item.Resident.Name</th><td>@item.LetterType.Name</td>
+                    <td><span class="admin-management__badge" data-state="@item.Status">@LetterStatus.Label(item.Status)</span></td>
+                    <td><a class="admin-management__row-action" asp-action="TinjauSurat" asp-route-id="@item.Id">Detail</a></td></tr>
+            }
+        </tbody>
+    </table></div></section>
+</section>

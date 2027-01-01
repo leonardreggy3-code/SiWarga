@@ -25,3 +25,15 @@ TestResults/
 *.db
 *.sqlite
 *.sqlite3
+
+# Database dan media lokal
+**/App_Data/
+*.mdf
+*.ldf
+
+# Generated browser-test output and temporary fixture credentials
+/tests/node_modules/
+/tests/experience-browser-fixture.json
+/tests/profile-save-response.html
+/tests/*.png
+/tests/artifacts/

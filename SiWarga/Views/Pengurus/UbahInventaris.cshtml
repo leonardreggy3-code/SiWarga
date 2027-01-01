@@ -1,0 +1,14 @@
+@model InventoryItemForm
+@{ Layout = "_AdminLayout"; ViewData["Title"] = Model.Id == 0 ? "Tambah Barang" : "Ubah Barang"; }
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">@ViewData["Title"]</h1></header>
+    <form class="admin-management__card admin-management__form" asp-action="UbahInventaris" method="post">
+        <input asp-for="Id" type="hidden" /><input asp-for="OriginalQuantity" type="hidden" /><input asp-for="OriginalStatus" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field"><span>Nama barang</span><input asp-for="Name" maxlength="100" required /></label>
+        <label class="admin-management__field"><span>Jumlah total barang</span><input asp-for="Quantity" type="number" min="0" step="1" required /><small>Termasuk barang yang sedang dipinjam. Stok tersedia dihitung otomatis.</small></label>
+        <label class="admin-management__field"><span>Status barang</span><select asp-for="Status"><option value="available">Dapat dipinjam</option><option value="unavailable">Tidak dapat dipinjam</option></select></label>
+        <label class="admin-management__field"><span>Keterangan kondisi / petunjuk (opsional, terlihat oleh warga)</span><textarea asp-for="Description" rows="4" maxlength="4000"></textarea></label>
+        <div class="admin-management__actions"><a asp-action="Inventaris" class="admin-management__button admin-management__button--outline">Batal</a><button type="submit" class="admin-management__button">Simpan Barang</button></div>
+    </form>
+</section>

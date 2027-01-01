@@ -1,92 +1,27 @@
-@model SiWarga.Models.LetterApplicationViewModel
-@{
-    Layout = "_ResidentLayout";
-    ViewData["Title"] = "Formulir Pengajuan Surat";
-}
-
-<header class="resident-application-intro">
-    <h1 class="resident-main__title">Formulir Pengajuan Surat</h1>
-    <p>Lengkapi data berikut untuk mengajukan surat.</p>
-    <p class="resident-application-preview-note">Tampilan contoh. Data dan berkas belum terhubung ke profil atau database.</p>
-</header>
-
-<section class="resident-application-selected" aria-labelledby="resident-selected-letter-title">
-    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M7 3h12l7 7v19H7z" /><path d="M19 3v8h7M11 16h11m-11 5h11m-11 5h7" /></svg>
-    <div>
-        <p>Jenis Surat yang Dipilih</p>
-        <h2 id="resident-selected-letter-title">@Model.SelectedLetterType</h2>
-    </div>
-    <a asp-controller="Warga" asp-action="PengajuanSurat">Ubah Jenis</a>
+@model LetterForm
+@{ Layout = "_ResidentLayout"; ViewData["Title"] = "Formulir Pengajuan Surat"; }
+<header class="resident-application-intro"><h1 class="resident-main__title">Formulir Pengajuan Surat</h1><p>Lengkapi data berikut untuk mengajukan surat.</p></header>
+<section class="resident-application-selected">
+    <div><p>Jenis Surat yang Dipilih</p><h2>@Model.LetterTypeName</h2></div><a asp-action="PengajuanSurat">Ubah Jenis</a>
 </section>
-
-<div class="resident-application-form" role="form" aria-label="Formulir pengajuan surat" data-letter-application-form>
-    <section class="resident-application-identity" aria-labelledby="resident-application-identity-title">
-        <h2 id="resident-application-identity-title">Data Identitas Pemohon</h2>
-        <p class="resident-application-section-note">Pastikan data identitas yang dimasukkan sudah benar.</p>
-        <div class="resident-application-fields">
-            <div class="resident-application-field">
-                <label for="application-name">Nama Lengkap</label>
-                <input id="application-name" type="text" value="@Model.ResidentName" readonly />
-            </div>
-            <div class="resident-application-field">
-                <label for="application-nik">NIK</label>
-                <input id="application-nik" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan NIK" required />
-            </div>
-            <div class="resident-application-field">
-                <label for="application-kk">Nomor KK</label>
-                <input id="application-kk" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan nomor KK" required />
-            </div>
-            <div class="resident-application-field">
-                <label for="application-address">Alamat</label>
-                <input id="application-address" type="text" autocomplete="street-address" placeholder="Masukkan alamat sesuai domisili" required />
-            </div>
-            <div class="resident-application-field resident-application-field--date">
-                <label for="application-date">Tanggal Pengajuan</label>
-                <input id="application-date" type="date" value="@Model.SubmissionDate.ToString("yyyy-MM-dd")" readonly />
-            </div>
-        </div>
+<form asp-action="FormulirSurat" method="post" enctype="multipart/form-data" class="resident-application-form">
+    <input asp-for="LetterTypeId" type="hidden" />
+    <div asp-validation-summary="All" role="alert"></div>
+    <section class="resident-application-identity">
+        <h2>Data Identitas Pemohon</h2><p>Nama pemohon berasal dari akun warga yang sedang login.</p>
+        <label class="resident-application-field">Nama Lengkap<input value="@Model.ResidentName" readonly /></label>
     </section>
-
     <div class="resident-application-bottom-grid">
-        <section class="resident-application-documents" aria-labelledby="resident-application-documents-title">
-            <h2 id="resident-application-documents-title">Berkas Persyaratan</h2>
-            <p class="resident-application-section-note">Persyaratan pada halaman ini masih contoh dan dapat disesuaikan oleh pengurus RT.</p>
-            <div class="resident-application-document-list">
-                @foreach (var document in Model.Documents)
-                {
-                    var inputId = $"application-file-{document.Key}";
-                    var labelId = $"{inputId}-label";
-                    <div class="resident-application-document">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7m-7 4h7" /></svg>
-                        <span class="resident-application-document__name" id="@labelId">
-                            @document.Name
-                            @if (document.IsRequired)
-                            {
-                                <span aria-hidden="true"> *</span>
-                            }
-                        </span>
-                        <input class="visually-hidden resident-application-file-input"
-                               id="@inputId"
-                               type="file"
-                               accept=".pdf,.jpg,.jpeg,.png"
-                               aria-labelledby="@labelId"
-                               data-letter-file
-                               data-required="@document.IsRequired.ToString().ToLowerInvariant()" />
-                        <label class="resident-application-upload-button" for="@inputId">Unggah Berkas</label>
-                        <span class="resident-application-file-name" data-file-name>Belum ada berkas</span>
-                    </div>
-                }
-            </div>
+        <section class="resident-application-documents">
+            <h2>Dokumen Pendukung</h2><p>Unggah hanya dokumen yang diperlukan oleh pengurus. Opsional, maksimal lima berkas PDF/JPG/PNG, 5 MB per berkas.</p>
+            <label for="letter-documents">Pilih dokumen</label>
+            <input asp-for="Files" id="letter-documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" />
+            <p>Dokumen hanya dapat dibuka oleh pemilik pengajuan dan Admin RT.</p>
         </section>
-
-        <section class="resident-application-notes" aria-labelledby="resident-application-notes-title">
-            <label for="application-notes" id="resident-application-notes-title">Catatan Tambahan</label>
-            <textarea id="application-notes" rows="4" placeholder="Tulis keterangan tambahan (jika diperlukan)..."></textarea>
-            <button class="resident-application-submit" type="button" data-letter-submit>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z" /><path d="m10.5 13.5 5-5" /></svg>
-                Kirim Pengajuan
-            </button>
-            <p class="resident-application-feedback" role="status" aria-live="polite" data-letter-feedback hidden></p>
+        <section class="resident-application-notes">
+            <label asp-for="Purpose">Keperluan Surat</label>
+            <textarea asp-for="Purpose" rows="5" maxlength="2000" required placeholder="Tuliskan keperluan surat..."></textarea>
+            <button class="resident-application-submit" type="submit">Kirim Pengajuan</button>
         </section>
     </div>
-</div>
+</form>

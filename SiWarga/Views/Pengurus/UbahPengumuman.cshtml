@@ -1,0 +1,32 @@
+@model AnnouncementForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Tambah Pengumuman" : "Ubah Pengumuman";
+}
+
+<section class="admin-management">
+    <header class="admin-dashboard-intro">
+        <h1 class="resident-main__title">@ViewData["Title"]</h1>
+        <p>Isi lengkap tampil di Dashboard Warga. Judul dan tanggal juga tampil di beranda publik.</p>
+    </header>
+    <form class="admin-management__card admin-management__form" asp-action="UbahPengumuman" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field">
+            <span>Judul</span>
+            <input asp-for="Title" maxlength="150" required />
+        </label>
+        <label class="admin-management__field">
+            <span>Tanggal pengumuman</span>
+            <input asp-for="PublishedOn" type="date" min="1753-01-01" required />
+        </label>
+        <label class="admin-management__field">
+            <span>Isi pengumuman</span>
+            <textarea asp-for="Body" rows="8" required></textarea>
+        </label>
+        <div class="admin-management__actions">
+            <a asp-action="Pengumuman" class="admin-management__button admin-management__button--outline">Batal</a>
+            <button type="submit" class="admin-management__button">@(Model.Id == 0 ? "Terbitkan" : "Simpan Perubahan")</button>
+        </div>
+    </form>
+</section>

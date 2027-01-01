@@ -1,177 +1,29 @@
-@model SiWarga.Models.AdminInventoryViewModel
-@using System.Globalization
-@{
-    Layout = "_AdminLayout";
-    ViewData["Title"] = "Inventaris & Peminjaman";
-    var idCulture = CultureInfo.GetCultureInfo("id-ID");
-    var totalQuantity = Model.Items.Sum(item => item.Quantity);
-    var availableQuantity = Model.Items.Sum(item => item.AvailableQuantity);
-    var pendingLoans = Model.Loans.Count(loan => loan.StatusKey == "pending");
-    var activeLoans = Model.Loans.Count(loan => loan.StatusKey == "active");
+@model AdminInventoryPage
+@using SiWarga.Data
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Inventaris & Peminjaman"; }
+<header class="admin-inventory-intro"><div><h1 class="resident-main__title">Inventaris &amp; Peminjaman</h1><p>Kelola barang RT, tinjau pengajuan, dan periksa pengembalian.</p></div><a class="admin-inventory-add-button" asp-action="UbahInventaris">+ Tambah Barang</a></header>
+@if (TempData["InventoryMessage"] is string message) { <p class="inventory-message" role="status">@message</p> }
+<section class="admin-inventory-metrics" aria-label="Ringkasan inventaris">
+<article class="admin-inventory-metric"><div><p>Jenis barang ditampilkan</p><strong>@Model.Items.Count</strong></div></article>
+<article class="admin-inventory-metric"><div><p>Siap dipinjam</p><strong>@Model.Items.Sum(x => x.Available)</strong></div></article>
+<article class="admin-inventory-metric"><div><p>Menunggu persetujuan</p><strong>@Model.Loans.Count(x => x.Status == "pending")</strong></div></article>
+<article class="admin-inventory-metric"><div><p>Perlu periksa kembali</p><strong>@Model.Loans.Count(x => x.Status == "return_pending")</strong></div></article>
+</section>
+<section class="admin-inventory-panel"><header class="admin-inventory-panel__header"><h2>Daftar Inventaris</h2><form asp-action="Inventaris" method="get" class="inventory-search"><label for="search">Cari barang</label><input id="search" name="search" value="@Model.Search" type="search" maxlength="100" /><button type="submit">Cari</button><a asp-action="Inventaris">Semua</a></form></header>
+<div class="admin-inventory-table-wrap"><table class="admin-inventory-table"><thead><tr><th>Barang / keterangan</th><th>Jumlah total</th><th>Ditahan / dipinjam</th><th>Tersedia</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+@foreach (var entry in Model.Items) {
+<tr data-item-id="@entry.Item.Id"><th scope="row" data-label="Barang">@entry.Item.Name @if(entry.Item.Description is not null){<small class="inventory-description">@entry.Item.Description</small>}</th><td data-label="Total">@entry.Item.Quantity</td><td data-label="Dipinjam">@entry.Reserved</td><td data-label="Tersedia" data-available="@entry.Available">@entry.Available</td><td data-label="Status">@InventoryStatus.ItemLabel(entry.Item.Status)</td><td data-label="Aksi"><a asp-action="UbahInventaris" asp-route-id="@entry.Item.Id">Ubah</a> · <a asp-action="HapusInventaris" asp-route-id="@entry.Item.Id">Hapus</a></td></tr>
 }
-
-<header class="admin-inventory-intro">
-    <div>
-        <h1 class="resident-main__title">Inventaris &amp; Peminjaman</h1>
-        <p>Atur stok barang RT 02, setujui peminjaman, dan catat pengembalian.</p>
-    </div>
-    <button class="admin-inventory-add-button" type="button" data-admin-inventory-add aria-haspopup="dialog" aria-controls="admin-inventory-dialog">
-        <span aria-hidden="true">+</span>
-        Tambah Barang
-    </button>
-</header>
-
-<section class="admin-inventory-metrics" aria-label="Ringkasan inventaris dan peminjaman">
-    <article class="admin-inventory-metric">
-        <span class="admin-inventory-metric__icon admin-inventory-metric__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8m-9 5v9" /></svg></span>
-        <div><p>Jenis Barang</p><strong data-inventory-total-items>@Model.Items.Count</strong></div>
-    </article>
-    <article class="admin-inventory-metric">
-        <span class="admin-inventory-metric__icon admin-inventory-metric__icon--green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg></span>
-        <div><p>Siap Dipinjam</p><strong data-inventory-total-available>@availableQuantity</strong></div>
-    </article>
-    <article class="admin-inventory-metric">
-        <span class="admin-inventory-metric__icon admin-inventory-metric__icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2m5-2a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg></span>
-        <div><p>Menunggu Persetujuan</p><strong data-inventory-pending-count>@pendingLoans</strong></div>
-    </article>
-    <article class="admin-inventory-metric">
-        <span class="admin-inventory-metric__icon admin-inventory-metric__icon--purple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16v13H4zM8 8V5h8v3m-4 4v5m-2.5-2.5h5" /></svg></span>
-        <div><p>Sedang Dipinjam</p><strong data-inventory-active-count>@activeLoans</strong></div>
-    </article>
+</tbody></table></div>
+@if (Model.Items.Count == 0) { <p class="inventory-empty">Belum ada barang yang cocok. Tambahkan barang atau ubah pencarian.</p> }
+<p class="inventory-empty">Jumlah total mencakup barang yang dipinjam. Stok ditahan sejak persetujuan sampai pengembalian dikonfirmasi.</p>
 </section>
-
-<section class="admin-inventory-panel" aria-labelledby="admin-inventory-list-title">
-    <header class="admin-inventory-panel__header">
-        <div>
-            <h2 id="admin-inventory-list-title">Daftar Inventaris</h2>
-            <p>Jumlah barang dan stok yang tersedia untuk warga.</p>
-        </div>
-        <label class="admin-inventory-search" for="admin-inventory-search-input">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-            <input id="admin-inventory-search-input" type="search" placeholder="Cari barang" data-admin-inventory-search />
-        </label>
-    </header>
-    <div class="admin-inventory-table-wrap">
-        <table class="admin-inventory-table">
-            <thead>
-                <tr>
-                    <th scope="col">Barang</th>
-                    <th scope="col">Jumlah</th>
-                    <th scope="col">Siap Dipinjam</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Aksi</th>
-                </tr>
-            </thead>
-            <tbody data-admin-inventory-list>
-                @foreach (var item in Model.Items)
-                {
-                    var statusKey = item.AvailableQuantity < item.Quantity ? "partial" : "available";
-                    var statusLabel = item.AvailableQuantity == 0 ? "Dipinjam" : item.AvailableQuantity < item.Quantity ? "Sebagian Dipinjam" : "Tersedia";
-                    <tr data-admin-inventory-row data-item-id="@item.Id" data-item-quantity="@item.Quantity" data-item-available="@item.AvailableQuantity" data-item-unit="@item.Unit">
-                        <th scope="row" data-label="Barang" data-item-name>@item.Name</th>
-                        <td data-label="Jumlah"><span data-item-quantity-label>@item.Quantity</span> <span data-item-unit-label>@item.Unit</span></td>
-                        <td data-label="Siap Dipinjam"><span data-item-available-label>@item.AvailableQuantity</span> <span data-item-unit-copy>@item.Unit</span></td>
-                        <td data-label="Status"><span class="admin-inventory-status admin-inventory-status--@statusKey" data-item-status>@statusLabel</span></td>
-                        <td data-label="Aksi"><button class="admin-inventory-edit-button" type="button" data-admin-inventory-edit aria-label="Ubah stok @item.Name">Ubah Stok</button></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <p class="admin-inventory-empty" data-admin-inventory-empty hidden>Tidak ada barang yang cocok dengan pencarian.</p>
-    </div>
-    <p class="admin-inventory-feedback" data-admin-inventory-feedback role="status" aria-live="polite" hidden></p>
-</section>
-
-<section class="admin-inventory-panel admin-inventory-loans" aria-labelledby="admin-inventory-loans-title">
-    <header class="admin-inventory-panel__header">
-        <div>
-            <h2 id="admin-inventory-loans-title">Peminjaman Warga</h2>
-            <p>Tinjau permohonan dan catat barang yang sudah dikembalikan.</p>
-        </div>
-    </header>
-    <div class="admin-inventory-table-wrap">
-        <table class="admin-inventory-table admin-inventory-loan-table">
-            <thead>
-                <tr>
-                    <th scope="col">Nama Peminjam</th>
-                    <th scope="col">Barang</th>
-                    <th scope="col">Jadwal</th>
-                    <th scope="col">Keperluan</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Aksi</th>
-                </tr>
-            </thead>
-            <tbody data-admin-loan-list>
-                @foreach (var loan in Model.Loans)
-                {
-                    <tr data-admin-loan-row data-loan-id="@loan.Id" data-item-id="@loan.ItemId" data-loan-quantity="@loan.Quantity" data-loan-status="@loan.StatusKey">
-                        <th scope="row" data-label="Nama Peminjam">@loan.BorrowerName</th>
-                        <td data-label="Barang">@loan.ItemName, @loan.Quantity unit</td>
-                        <td data-label="Jadwal"><span>@loan.BorrowDate.ToString("d MMM yyyy", idCulture)</span><span class="admin-inventory-loan-table__date-separator">–</span><span>@loan.ReturnDate.ToString("d MMM yyyy", idCulture)</span></td>
-                        <td data-label="Keperluan">@loan.Purpose</td>
-                        <td data-label="Status"><span class="admin-inventory-loan-status admin-inventory-loan-status--@loan.StatusKey" data-loan-status-label>@loan.Status</span></td>
-                        <td data-label="Aksi">
-                            @if (loan.StatusKey == "pending")
-                            {
-                                <div class="admin-inventory-loan-actions">
-                                    <button type="button" class="admin-inventory-loan-action admin-inventory-loan-action--approve" data-admin-loan-action="approve">Setujui</button>
-                                    <button type="button" class="admin-inventory-loan-action admin-inventory-loan-action--reject" data-admin-loan-action="reject">Tolak</button>
-                                </div>
-                            }
-                            else if (loan.StatusKey == "active")
-                            {
-                                <button type="button" class="admin-inventory-loan-action admin-inventory-loan-action--return" data-admin-loan-action="return">Tandai Dikembalikan</button>
-                            }
-                            else
-                            {
-                                <span class="admin-inventory-no-action">—</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</section>
-
-<p class="admin-inventory-preview-note">Data barang dan peminjaman pada halaman ini masih berupa contoh pratinjau.</p>
-
-<dialog class="admin-inventory-dialog" id="admin-inventory-dialog" aria-labelledby="admin-inventory-dialog-title" aria-describedby="admin-inventory-dialog-description" data-admin-inventory-dialog>
-    <form class="admin-inventory-dialog__form" data-admin-inventory-form>
-        <header class="admin-inventory-dialog__header">
-            <div>
-                <h2 id="admin-inventory-dialog-title">Tambah Barang</h2>
-                <p id="admin-inventory-dialog-description">Catat barang RT dan jumlah yang siap dipinjam.</p>
-            </div>
-            <button class="admin-inventory-dialog__close" type="button" aria-label="Tutup" data-admin-inventory-close>&times;</button>
-        </header>
-        <input type="hidden" data-admin-inventory-edit-id />
-        <label class="admin-inventory-dialog__field" for="admin-inventory-name">
-            <span>Nama Barang</span>
-            <input id="admin-inventory-name" type="text" maxlength="100" required data-admin-inventory-name />
-        </label>
-        <div class="admin-inventory-dialog__row">
-            <label class="admin-inventory-dialog__field" for="admin-inventory-quantity">
-                <span>Jumlah Total</span>
-                <input id="admin-inventory-quantity" type="number" min="1" step="1" required data-admin-inventory-quantity />
-            </label>
-            <label class="admin-inventory-dialog__field" for="admin-inventory-unit">
-                <span>Satuan</span>
-                <select id="admin-inventory-unit" data-admin-inventory-unit>
-                    <option value="unit">Unit</option>
-                    <option value="set">Set</option>
-                    <option value="buah">Buah</option>
-                </select>
-            </label>
-        </div>
-        <label class="admin-inventory-dialog__field" for="admin-inventory-available">
-            <span>Stok Siap Dipinjam</span>
-            <input id="admin-inventory-available" type="number" min="0" step="1" required data-admin-inventory-available />
-        </label>
-        <p class="admin-inventory-dialog__feedback" data-admin-inventory-dialog-feedback role="status" hidden></p>
-        <footer class="admin-inventory-dialog__actions">
-            <button type="button" class="admin-inventory-dialog__cancel" data-admin-inventory-close>Batal</button>
-            <button type="submit" class="admin-inventory-dialog__submit">Simpan</button>
-        </footer>
-    </form>
-</dialog>
+<section class="admin-inventory-panel"><header class="admin-inventory-panel__header"><h2>Peminjaman Warga</h2></header><div class="admin-inventory-table-wrap"><table class="admin-inventory-table admin-inventory-loan-table"><thead><tr><th>Peminjam</th><th>Barang</th><th>Jumlah</th><th>Tanggal pinjam</th><th>Kembali terkonfirmasi</th><th>Status</th><th>Tindak lanjut</th></tr></thead><tbody>
+@foreach (var loan in Model.Loans) {
+<tr data-loan-id="@loan.Id"><th scope="row" data-label="Peminjam">@loan.Resident.Name</th><td data-label="Barang">@loan.Item.Name</td><td data-label="Jumlah">@loan.Quantity</td><td data-label="Pinjam">@loan.BorrowDate.ToString("dd/MM/yyyy")</td><td data-label="Kembali">@(loan.ReturnDate?.ToString("dd/MM/yyyy") ?? "—")</td><td data-label="Status">@InventoryStatus.LoanLabel(loan.Status)</td><td data-label="Tindak lanjut">
+@if (loan.Status == "pending") { <form asp-action="TindakPeminjaman" method="post" class="inventory-actions"><input type="hidden" name="id" value="@loan.Id" /><button name="decision" value="approve" type="submit">Setujui</button><button name="decision" value="reject" type="submit">Tolak</button></form> }
+else if (loan.Status is "active" or "return_pending") { <form asp-action="TindakPeminjaman" method="post" class="inventory-actions"><input type="hidden" name="id" value="@loan.Id" /><label><input type="checkbox" name="confirmed" value="true" required /> Semua barang sudah diperiksa dan diterima</label><button name="decision" value="return" type="submit" disabled="@(loan.BorrowDate > InventoryStatus.Today)">Konfirmasi Dikembalikan</button></form> }
+else { <span>Ditutup</span> }
+</td></tr>
+}
+</tbody></table></div>@if(Model.Loans.Count == 0) { <p class="inventory-empty">Belum ada pengajuan peminjaman.</p> }</section>

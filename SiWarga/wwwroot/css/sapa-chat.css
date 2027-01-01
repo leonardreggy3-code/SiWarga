@@ -1,0 +1,42 @@
+.sapa-intro { margin-bottom: 1.5rem; }
+.sapa-intro p { margin: .5rem 0; color: #466456; }
+.sapa-intro a { color: #086b4e; text-underline-offset: .2em; }
+.sapa-layout { max-width: 1100px; min-width: 0; }
+.sapa-layout--chairman { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 1rem; }
+.sapa-panel, .sapa-threads { background: white; border: 1px solid #d6e4dc; border-radius: 16px; min-width: 0; overflow: hidden; }
+.sapa-panel { display: flex; flex-direction: column; }
+.sapa-panel__header { padding: 1.2rem 1.4rem; border-bottom: 1px solid #e0e9e3; }
+.sapa-panel h2, .sapa-threads h2 { font-size: 1.1rem; margin: 0 0 .4rem; overflow-wrap: anywhere; }
+.sapa-panel__header p, .sapa-hint { font-size: .85rem; color: #536e60; margin: 0; }
+.sapa-messages { height: 390px; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.4rem; display: flex; flex-direction: column; gap: .8rem; overflow-anchor: none; }
+.sapa-message { background: #f0f5f2; border: 1px solid #dae5de; border-radius: 12px 12px 12px 3px; padding: .75rem 1rem; max-width: 88%; align-self: flex-start; flex-shrink: 0; min-width: 0; overflow-wrap: anywhere; }
+.sapa-message--mine { background: #e0f3e9; border-color: #badacb; border-radius: 12px 12px 3px 12px; align-self: flex-end; }
+.sapa-message strong { font-size: .8rem; }
+.sapa-message p { white-space: pre-wrap; margin: .35rem 0 .5rem; line-height: 1.55; }
+.sapa-message time { font-size: .72rem; color: #4d675a; }
+.sapa-empty { padding: 1rem 1.4rem; margin: 0; color: #536e60; }
+.sapa-compose { padding: 1rem 1.4rem; border-top: 1px solid #e0e9e3; }
+.sapa-compose label, .sapa-search label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.sapa-compose textarea, .sapa-search input { width: 100%; box-sizing: border-box; border: 1px solid #7a9989; border-radius: 8px; padding: .65rem; font: inherit; min-width: 0; }
+.sapa-compose textarea { resize: vertical; min-height: 90px; max-height: 260px; }
+.sapa-compose__footer { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .6rem; }
+.sapa-layout button { border: 1px solid #08734f; border-radius: 8px; padding: .65rem .9rem; min-height: 44px; font: inherit; cursor: pointer; background: #08734f; color: white; }
+.sapa-layout button:disabled { opacity: .6; cursor: wait; }
+.sapa-layout :focus-visible { outline: 3px solid #cb7c10; outline-offset: 3px; }
+.sapa-layout [hidden] { display: none !important; }
+.sapa-layout .sapa-older { background: white; color: #076748; align-self: center; margin: .6rem; }
+.sapa-new { align-self: center; margin: .5rem; }
+.sapa-error { color: #a32920; margin: 0 1.4rem .5rem; overflow-wrap: anywhere; }
+.sapa-error:empty, .sapa-status:empty { display: none; }
+.sapa-status { padding: 0 1.4rem .5rem; margin: 0; font-size: .85rem; color: #536e60; }
+.sapa-threads { padding: 1rem; align-self: start; }
+.sapa-search { margin: 1rem 0; }
+.sapa-search label { font-size: .85rem; }
+.sapa-search button { margin-top: .5rem; }
+.sapa-threads nav { display: flex; flex-direction: column; max-height: 470px; overflow-y: auto; gap: .4rem; padding: .2rem; }
+.sapa-threads nav a { color: #153c2a; display: flex; flex-direction: column; padding: .8rem; border: 1px solid #d6e4dc; border-radius: 8px; text-decoration: none; overflow-wrap: anywhere; }
+.sapa-threads nav a[aria-current="page"] { background: #e0f3e9; border-color: #08734f; }
+.sapa-threads nav span { font-size: .78rem; color: #536e60; margin-top: .2rem; }
+.sapa-threads > .sapa-hint { margin-top: 1rem; }
+@media (max-width: 800px) { .sapa-layout--chairman { grid-template-columns: minmax(0, 1fr); } .sapa-threads nav { max-height: 190px; } }
+@media (max-width: 480px) { .sapa-messages { height: 340px; padding: .8rem; } .sapa-compose, .sapa-panel__header { padding: 1rem; } .sapa-message { max-width: 94%; padding: .65rem; } .sapa-compose__footer { align-items: flex-start; } }

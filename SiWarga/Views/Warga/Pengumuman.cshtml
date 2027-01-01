@@ -1,0 +1,14 @@
+@using SiWarga.Data
+@model IReadOnlyList<Announcement>
+@{
+    Layout = "_ResidentLayout";
+    ViewData["Title"] = "Pengumuman";
+}
+
+<section class="resident-announcements" aria-labelledby="resident-announcements-title">
+    <header class="resident-announcements__header">
+        <h1 class="resident-main__title" id="resident-announcements-title">Pengumuman</h1>
+        <a asp-action="Dashboard">Kembali ke Dashboard</a>
+    </header>
+    <partial name="_AnnouncementCards" model="Model" />
+</section>
