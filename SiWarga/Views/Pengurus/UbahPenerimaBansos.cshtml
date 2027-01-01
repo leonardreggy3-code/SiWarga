@@ -1,0 +1,40 @@
+@model SocialAidRecipientForm
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Id == 0 ? "Tambah Penerima Bansos" : "Ubah Penerima Bansos";
+}
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">@ViewData["Title"]</h1></header>
+    @if (Model.Programs.Count == 0 || Model.Residents.Count == 0)
+    {
+        <p>Tambahkan program bansos dan data warga aktif sebelum memilih penerima.</p>
+        <div class="admin-management__actions">
+            <a asp-action="UbahBansos" class="admin-management__button">Tambah Program</a>
+            <a asp-action="DataPenduduk" class="admin-management__button admin-management__button--outline">Data Penduduk</a>
+        </div>
+    }
+    <form class="admin-management__card admin-management__form" asp-action="UbahPenerimaBansos" method="post">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label class="admin-management__field">
+            <span>Program bansos</span>
+            <select asp-for="AidId" asp-items="Model.Programs" required><option value="">Pilih program</option></select>
+        </label>
+        <label class="admin-management__field">
+            <span>Warga penerima</span>
+            <select asp-for="ResidentId" asp-items="Model.Residents" required><option value="">Pilih warga</option></select>
+        </label>
+        <label class="admin-management__field">
+            <span>Status penyaluran</span>
+            <select asp-for="Status" required>
+                <option value="pending">Menunggu penyaluran</option>
+                <option value="received">Sudah diterima</option>
+                <option value="cancelled">Dibatalkan</option>
+            </select>
+        </label>
+        <div class="admin-management__actions">
+            <a asp-action="DataBansos" class="admin-management__button admin-management__button--outline">Batal</a>
+            <button type="submit" class="admin-management__button">Simpan Penerima</button>
+        </div>
+    </form>
+</section>

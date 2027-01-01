@@ -1,107 +1,47 @@
-@model SiWarga.Models.ResidentAidDashboardViewModel
+@model ResidentAidDashboardViewModel
 @using System.Globalization
 @{
     Layout = "_ResidentLayout";
     ViewData["Title"] = "Bansos & Data Warga";
+    var culture = CultureInfo.GetCultureInfo("id-ID");
 }
-
 <header class="resident-aid-intro">
     <h1 class="resident-main__title">Bansos &amp; Data Warga</h1>
-    <p>Lihat informasi penyaluran bantuan sosial dan ringkasan penduduk RT 02.</p>
-    <p class="resident-aid-preview-note">Data contoh untuk pratinjau UI, belum terhubung ke database.</p>
+    <p>Informasi program bantuan dan ringkasan penduduk aktif RT 02.</p>
 </header>
-
 <section class="resident-aid-panel" aria-labelledby="resident-aid-programs-title">
     <header class="resident-aid-panel__header">
-        <div>
-            <h2 id="resident-aid-programs-title">Informasi Bansos</h2>
-            <p>Contoh jadwal penyaluran yang dipublikasikan pengurus RT.</p>
-        </div>
-        <form class="resident-aid-month-filter" asp-controller="Warga" asp-action="Bansos" method="get">
+        <h2 id="resident-aid-programs-title">Informasi Bansos</h2>
+        <form class="resident-aid-month-filter" asp-action="Bansos" method="get">
             <label for="resident-aid-month" class="visually-hidden">Pilih bulan penyaluran</label>
             <input id="resident-aid-month" type="month" name="bulan" value="@Model.SelectedMonth" />
             <button type="submit">Tampilkan</button>
         </form>
     </header>
-
     <div class="resident-aid-table-wrap">
         <table class="resident-aid-table">
-            <caption class="visually-hidden">Jadwal program bantuan sosial</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Program</th>
-                    <th scope="col">Jadwal penyaluran</th>
-                    <th scope="col">Lokasi</th>
-                    <th scope="col">Status</th>
-                </tr>
-            </thead>
+            <thead><tr><th>Program</th><th>Tanggal penyaluran</th><th>Keterangan</th></tr></thead>
             <tbody>
-                @if (Model.Schedules.Count == 0)
-                {
-                    <tr>
-                        <td colspan="4">
-                            <p class="resident-aid-empty-state">Belum ada contoh jadwal bantuan untuk bulan ini. Pilih November 2026 untuk melihat data contoh.</p>
-                        </td>
-                    </tr>
-                }
-                else
-                {
-                    @foreach (var schedule in Model.Schedules)
-                    {
-                        <tr>
-                            <th scope="row">@schedule.Program</th>
-                            <td>@schedule.Date.ToString("dd MMMM yyyy", CultureInfo.GetCultureInfo("id-ID"))</td>
-                            <td>@schedule.Location</td>
-                            <td><span class="resident-aid-status resident-aid-status--@schedule.StatusKey">@schedule.Status</span></td>
-                        </tr>
-                    }
-                }
+            @foreach (var program in Model.Programs)
+            {
+                <tr>
+                    <th scope="row">@program.Name</th>
+                    <td>@(program.DistributionDate?.ToString("d MMMM yyyy", culture) ?? "Belum dijadwalkan")</td>
+                    <td>@program.Description</td>
+                </tr>
+            }
+            @if (Model.Programs.Count == 0)
+            {
+                <tr><td colspan="3">Belum ada program bansos untuk bulan ini.</td></tr>
+            }
             </tbody>
         </table>
     </div>
-
-    <p class="resident-aid-privacy-note">Nama penerima tidak ditampilkan di halaman ini. Jika diizinkan, pengurus RT dapat membagikan tautan data penerima secara langsung.</p>
 </section>
-
 <section class="resident-aid-panel resident-aid-summary" aria-labelledby="resident-aid-summary-title">
-    <header class="resident-aid-panel__header resident-aid-summary__header">
-        <div>
-            <h2 id="resident-aid-summary-title">Ringkasan Data Warga</h2>
-            <p>Contoh ringkasan penduduk RT 02 · November 2026</p>
-        </div>
-    </header>
-
-    <div class="resident-aid-metrics" aria-label="Ringkasan jumlah warga">
-        <article class="resident-aid-metric">
-            <div>
-                <h3>Jumlah kepala keluarga</h3>
-                <p><strong>@Model.FamilyCards</strong> KK</p>
-            </div>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m2-11a3 3 0 0 1 0 6m1 1a5 5 0 0 1 3 4v1" /></svg>
-        </article>
-        <article class="resident-aid-metric">
-            <div>
-                <h3>Jumlah penduduk</h3>
-                <p><strong>@Model.Residents</strong> orang</p>
-            </div>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg>
-        </article>
-        <article class="resident-aid-metric">
-            <div>
-                <h3>Warga usia 60 tahun ke atas</h3>
-                <p><strong>@Model.Seniors</strong> orang</p>
-            </div>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-8-4.7-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.3-8 10-8 10Z" /></svg>
-        </article>
-    </div>
-
-    <div class="resident-aid-neighborhoods" aria-label="Ringkasan warga per lingkungan">
-        @foreach (var neighborhood in Model.Neighborhoods)
-        {
-            <article>
-                <h3>@neighborhood.Name</h3>
-                <p>@neighborhood.FamilyCards KK <span aria-hidden="true">·</span> @neighborhood.Residents warga</p>
-            </article>
-        }
+    <header class="resident-aid-panel__header"><h2 id="resident-aid-summary-title">Ringkasan Data Warga</h2></header>
+    <div class="resident-aid-metrics">
+        <article class="resident-aid-metric"><div><h3>Jumlah penduduk aktif</h3><p><strong>@Model.Residents</strong> orang</p></div></article>
+        <article class="resident-aid-metric"><div><h3>Warga aktif usia 60 tahun ke atas</h3><p><strong>@Model.Seniors</strong> orang</p></div></article>
     </div>
 </section>

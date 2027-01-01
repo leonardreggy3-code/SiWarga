@@ -1,0 +1,34 @@
+@model SiWarga.Data.LetterRequest
+@using SiWarga.Data
+@using System.Globalization
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Tinjau Surat"; var culture = CultureInfo.GetCultureInfo("id-ID"); }
+<section class="admin-management">
+    <header class="admin-dashboard-intro"><h1 class="resident-main__title">Tinjau Pengajuan Surat</h1><p>Periksa informasi warga dan dokumen sebelum mengambil keputusan.</p></header>
+    <section class="admin-management__card admin-management__form">
+        <dl class="admin-management__facts"><dt>Pemohon</dt><dd>@Model.Resident.Name</dd><dt>Jenis Surat</dt><dd>@Model.LetterType.Name</dd><dt>Keperluan</dt><dd>@Model.Purpose</dd><dt>Tanggal</dt><dd>@Model.SubmittedAt.ToString("dd MMM yyyy HH:mm", culture) WIB</dd><dt>Status</dt><dd>@LetterStatus.Label(Model.Status)</dd><dt>Nomor Surat</dt><dd>@(Model.LetterNumber ?? "Belum tersedia")</dd></dl>
+        <h2>Dokumen Pendukung</h2>
+        @if (Model.Documents.Count == 0) { <p>Tidak ada dokumen pendukung.</p> }
+        <ul>@foreach (var document in Model.Documents) { <li><a asp-action="DokumenSurat" asp-route-id="@document.Id">@document.FileName</a></li> }</ul>
+        @if (Model.Status == LetterStatus.Approved) {
+            <h2>Surat Terbit</h2>
+            @if (ViewData["PdfAvailable"] is true) {
+                <a class="admin-management__button" asp-action="SuratPdf" asp-route-id="@Model.Id">Unduh Surat PDF</a>
+                <p>PDF tersimpan sesuai data saat diterbitkan. Cetak untuk ditandatangani Ketua RT.</p>
+            } else {
+                <p>Surat disetujui sebelum fitur PDF otomatis tersedia.</p>
+                <form asp-action="TerbitkanPdf" method="post"><input type="hidden" name="id" value="@Model.Id" /><button class="admin-management__button" type="submit">Buat PDF Surat</button></form>
+            }
+        }
+        @if (LetterStatus.IsOpen(Model.Status)) {
+            <form asp-action="TinjauSurat" method="post">
+                <input type="hidden" name="Id" value="@Model.Id" /><input type="hidden" name="OriginalStatus" value="@Model.Status" />
+                <div asp-validation-summary="All" role="alert"></div>
+                <label class="admin-management__field"><span>Keputusan</span><select name="Decision" required><option value="">Pilih keputusan</option>@if (Model.Status == LetterStatus.Pending) { <option value="processing">Proses Surat</option> }<option value="approved">Setujui</option><option value="rejected">Tolak</option></select></label>
+                <label class="admin-management__field"><span>Nomor surat (opsional, saat disetujui)</span><input name="LetterNumber" maxlength="50" /><small>Kosongkan untuk nomor otomatis berdasarkan nomor pengajuan. PDF dibuat saat disetujui.</small></label>
+                <p>Persetujuan atau penolakan merupakan keputusan akhir. Pastikan data telah diperiksa.</p>
+                <button type="submit" class="admin-management__button">Simpan Keputusan</button>
+            </form>
+        }
+        <a asp-action="PelayananSurat" class="admin-management__button admin-management__button--outline">Kembali</a>
+    </section>
+</section>

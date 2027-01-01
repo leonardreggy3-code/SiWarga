@@ -1,0 +1,73 @@
+@model SapaChatPage
+@{
+    Layout = Model.IsChairman ? "_AdminLayout" : "_ResidentLayout";
+    ViewData["Title"] = "Sapa Pak RT";
+    var lastId = Model.Feed.Messages.LastOrDefault()?.Id ?? 0;
+}
+<header class="sapa-intro">
+    <h1 class="resident-main__title">Sapa Pak RT</h1>
+    <p>@(Model.IsChairman ? "Baca dan balas pesan pribadi warga." : "Sampaikan pertanyaan atau kabar kepada Ketua RT melalui chat pribadi.")</p>
+    <a asp-action="JanjiTemu">Ingin mengajukan jadwal pertemuan? Buka Janji Temu</a>
+</header>
+<section class="sapa-layout @(Model.IsChairman ? "sapa-layout--chairman" : "")" data-sapa-chat
+         data-conversation="@Model.Feed.ConversationId" data-chairman="@Model.IsChairman.ToString().ToLowerInvariant()" data-search="@Model.Search">
+    @if (Model.IsChairman)
+    {
+        <aside class="sapa-threads" aria-label="Percakapan warga">
+            <h2>Percakapan warga</h2>
+            <form method="get" asp-action="SapaPakRt" asp-route-id="" class="sapa-search">
+                <label for="sapa-search">Cari nama atau username</label>
+                <input id="sapa-search" name="search" value="@Model.Search" maxlength="100" type="search" />
+                <button type="submit">Cari</button>
+            </form>
+            <p data-thread-empty hidden="@(Model.Threads.Count > 0)">Belum ada percakapan yang sesuai.</p>
+            <nav aria-label="Daftar percakapan" data-chat-threads>
+                @foreach (var thread in Model.Threads)
+                {
+                    <a href="@Url.Action("SapaPakRt", "Pengurus", new { id = thread.Id, search = Model.Search })" data-thread-id="@thread.Id" aria-current="@(thread.Id == Model.Feed.ConversationId ? "page" : null)">
+                        <strong data-thread-name>@thread.Name</strong>
+                        <span data-thread-user>@@@thread.Username</span>
+                        <span data-thread-unread>@(thread.Unread > 0 ? $"{thread.Unread} pesan belum dibaca" : "Sudah dibaca")</span>
+                    </a>
+                }
+            </nav>
+            <p class="sapa-hint">Menampilkan hingga 100 percakapan terbaru. Gunakan pencarian untuk menemukan percakapan lainnya.</p>
+        </aside>
+    }
+    <div class="sapa-panel">
+        <header class="sapa-panel__header"><h2>@Model.Name</h2><p>@(Model.IsChairman ? "Pesan hanya dapat dibalas oleh Ketua RT." : "Percakapan Anda dengan Ketua RT.")</p></header>
+        @if (!Model.IsChairman || Model.Feed.ConversationId.HasValue)
+        {
+            <button type="button" class="sapa-older" data-chat-older hidden="@(!Model.Feed.HasOlder)">Pesan sebelumnya</button>
+            <div class="sapa-messages" data-chat-log role="log" aria-label="Riwayat pesan" aria-live="polite" aria-atomic="false" aria-relevant="additions" tabindex="0">
+                @foreach (var item in Model.Feed.Messages)
+                {
+                    <article class="sapa-message @(item.Mine ? "sapa-message--mine" : "")" data-message-id="@item.Id">
+                        <strong>@(item.Mine ? "Anda" : item.Sender)</strong>
+                        <p>@item.Body</p>
+                        <time datetime="@item.SentAt.ToString("O")">@item.SentAt.AddHours(7).ToString("dd MMM yyyy, HH:mm") WIB</time>
+                    </article>
+                }
+            </div>
+            <p class="sapa-empty" data-chat-empty hidden="@(Model.Feed.Messages.Count > 0)">@(Model.IsChairman ? "Belum ada pesan." : "Belum ada pesan. Mulai percakapan dengan Ketua RT.")</p>
+            <button type="button" class="sapa-new" data-chat-new hidden>Pesan baru ↓</button>
+            @if (TempData["ChatError"] is string error) { <p class="sapa-error" role="alert">@error</p> }
+            <p class="sapa-error" data-chat-error role="alert"></p>
+            <form asp-controller="Chat" asp-action="Send" method="post" class="sapa-compose" data-chat-compose>
+                <input type="hidden" name="ConversationId" value="@Model.Feed.ConversationId" />
+                <input type="hidden" name="ClientMessageId" value="@Guid.NewGuid()" />
+                <label for="sapa-body">Pesan untuk @(Model.IsChairman ? "warga" : "Ketua RT")</label>
+                <textarea id="sapa-body" name="Body" rows="3" maxlength="2000" required aria-describedby="sapa-body-hint">@TempData["ChatDraft"]</textarea>
+                <div class="sapa-compose__footer"><span class="sapa-hint" id="sapa-body-hint">Maksimal 2.000 karakter.</span><button type="submit">Kirim pesan</button></div>
+            </form>
+            <p class="sapa-status" role="status" data-chat-status></p>
+            <noscript><p>Untuk melihat balasan terbaru, muat ulang halaman.</p>
+                @if (lastId > 0)
+                {
+                    <form asp-controller="Chat" asp-action="Read" method="post"><input name="conversationId" type="hidden" value="@Model.Feed.ConversationId" /><input name="lastMessageId" type="hidden" value="@lastId" /><button type="submit">Tandai pesan di atas sudah dibaca</button></form>
+                }
+            </noscript>
+        }
+        else { <p class="sapa-empty">Percakapan akan muncul setelah warga mengirim pesan melalui Sapa Pak RT.</p> }
+    </div>
+</section>

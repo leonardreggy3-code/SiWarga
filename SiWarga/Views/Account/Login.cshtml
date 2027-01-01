@@ -1,17 +1,19 @@
+@model LoginForm
 @{
     ViewData["Title"] = "Login";
 }
 
 <section class="auth-panel auth-panel--login" aria-labelledby="login-title">
-    <form class="auth-form auth-form--login" id="login-form" method="post" action="#" data-ui-only-form>
+    <form class="auth-form auth-form--login" id="login-form" method="post" asp-action="Login">
+        <input asp-for="ReturnUrl" type="hidden" />
         <fieldset class="login-role-switch">
             <legend class="visually-hidden">Login sebagai</legend>
             <label class="login-role-switch__option" for="login-role-warga">
-                <input id="login-role-warga" name="loginRole" type="radio" value="warga" checked />
+                <input asp-for="LoginRole" id="login-role-warga" type="radio" value="warga" />
                 <span>Warga</span>
             </label>
             <label class="login-role-switch__option" for="login-role-admin">
-                <input id="login-role-admin" name="loginRole" type="radio" value="admin" />
+                <input asp-for="LoginRole" id="login-role-admin" type="radio" value="admin" />
                 <span>Admin</span>
             </label>
         </fieldset>
@@ -19,33 +21,27 @@
             <h1 id="login-title">Masuk ke Akun Anda</h1>
             <p class="auth-panel__intro">Gunakan username dan kata sandi untuk masuk.</p>
         </div>
+        @if (TempData["AccountMessage"] is string message)
+        {
+            <p class="form-status" role="status">@message</p>
+        }
+        <div asp-validation-summary="All" role="alert"></div>
         <div class="form-field">
-            <label for="username">Username</label>
-            <input class="form-input"
-                   id="username"
-                   name="username"
-                   type="text"
-                   placeholder="Masukkan username"
-                   autocomplete="username"
-                   required />
+            <label asp-for="Username">Username</label>
+            <input asp-for="Username" class="form-input" autocomplete="username" maxlength="50" required />
         </div>
         <div class="form-field">
-            <label for="password">Kata Sandi</label>
-            <input class="form-input"
-                   id="password"
-                   name="password"
-                   type="password"
-                   placeholder="Masukkan kata sandi"
-                   autocomplete="current-password"
-                   required />
+            <label asp-for="Password">Kata sandi</label>
+            <div class="password-field" data-password-field>
+                <input asp-for="Password" class="form-input" autocomplete="current-password" maxlength="128" required />
+                <partial name="_PasswordToggle" model="@nameof(Model.Password)" />
+            </div>
         </div>
-        <label class="form-check" for="remember-me">
-            <input id="remember-me" name="rememberMe" type="checkbox" />
+        <label class="form-check">
+            <input asp-for="RememberMe" />
             <span>Ingat saya</span>
         </label>
         <button class="button button--primary" type="submit">Masuk</button>
     </form>
-
-    <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
     <p class="auth-panel__footer">Belum punya akun? <a asp-controller="Account" asp-action="Daftar">Daftar sekarang</a></p>
 </section>

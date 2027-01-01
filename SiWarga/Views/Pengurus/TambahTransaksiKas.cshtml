@@ -1,0 +1,15 @@
+@model CashTransactionForm
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Tambah Transaksi Kas"; }
+<section class="admin-management">
+<header class="admin-dashboard-intro"><h1 class="resident-main__title">Tambah Transaksi Kas</h1><p>Periksa data sebelum menyimpan dan menerbitkan ringkasan kepada warga.</p></header>
+<form asp-action="TambahTransaksiKas" method="post" enctype="multipart/form-data" class="admin-management__card admin-management__form">
+<div asp-validation-summary="All" role="alert"></div>
+<label class="admin-management__field"><span>Jenis</span><select asp-for="Kind" required><option value="">Pilih jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></label>
+<label class="admin-management__field"><span>Kategori</span><input asp-for="Category" maxlength="100" required placeholder="Iuran warga, kebersihan, dll." /></label>
+<label class="admin-management__field"><span>Nominal (Rp)</span><input asp-for="Amount" type="number" min="0.01" max="9999999999.99" step="0.01" required /></label>
+<label class="admin-management__field"><span>Tanggal transaksi</span><input asp-for="Date" type="date" required /></label>
+<label class="admin-management__field"><span>Keterangan (opsional; akan terlihat oleh warga)</span><textarea asp-for="Description" maxlength="2000"></textarea></label>
+<label class="admin-management__field"><span>Bukti transaksi (opsional, JPG/PNG maksimal 5 MB; hanya pengurus)</span><input asp-for="Receipt" type="file" accept="image/png,image/jpeg" /></label>
+<label><input asp-for="Confirmed" /> Saya telah memeriksa transaksi dan menyetujui publikasi ringkasan kepada warga.</label>
+<div class="admin-management__actions"><a asp-action="BukuKas" class="admin-management__button admin-management__button--outline">Batal</a><button class="admin-management__button" type="submit">Verifikasi dan Simpan</button></div>
+</form></section>

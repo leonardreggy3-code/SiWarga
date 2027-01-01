@@ -1,0 +1,21 @@
+@model ProfileForm
+@{ Layout = ViewData["StaffLayout"] is true ? "_AdminLayout" : "_ResidentLayout"; ViewData["Title"] = "Pengaturan Akun"; }
+<section class="account-settings">
+    <header><h1 class="resident-main__title">Pengaturan Akun</h1><p>Perbarui foto profil dan informasi kontak Anda.</p></header>
+    @if(TempData["ProfileMessage"] is string message) { <p class="inventory-message" role="status">@message</p> }
+    <form class="account-settings__form" asp-action="Pengaturan" method="post" enctype="multipart/form-data">
+        <input asp-for="OriginalVersion" type="hidden" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="account-settings__identity">
+            @if(Model.HasPhoto) { <img class="account-settings__photo" src="@Url.Action("Avatar", new { v = Model.OriginalVersion })" alt="Foto profil Anda" /> }
+            <div><strong>@Model.Username</strong><p>@Model.Role</p></div>
+        </div>
+        <label class="form-field"><span>Nama tampilan</span><input asp-for="DisplayName" class="form-input" maxlength="100" required /><small>Nama tampilan tidak mengubah identitas pada data penduduk RT.</small></label>
+        <label class="form-field"><span>Nomor telepon</span><input asp-for="Phone" class="form-input" type="tel" maxlength="32" placeholder="081234567890" /></label>
+        <label class="form-field"><span>Email</span><input asp-for="Email" class="form-input" type="email" maxlength="100" required /></label>
+        <label class="form-field"><span>Kata sandi saat ini, jika mengubah email</span><input asp-for="CurrentPassword" class="form-input" autocomplete="current-password" maxlength="128" /></label>
+        <label class="form-field"><span>Ganti foto profil</span><input asp-for="Photo" type="file" accept="image/jpeg,image/png" /><small>JPG atau PNG, maksimal 5 MB.</small></label>
+        @if(Model.HasPhoto) { <label class="account-settings__check"><input asp-for="RemovePhoto" /> Hapus foto profil saat ini</label> }
+        <button class="resident-inventory-submit" type="submit">Simpan Pengaturan</button>
+    </form>
+</section>

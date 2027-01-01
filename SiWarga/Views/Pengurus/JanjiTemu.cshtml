@@ -1,0 +1,15 @@
+@using SiWarga.Data
+@using System.Globalization
+@model IReadOnlyList<Appointment>
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Janji Temu"; }
+<section class="admin-management">
+<header class="admin-dashboard-intro"><h1 class="resident-main__title">Janji Temu</h1><p>Tinjau pengajuan jadwal pertemuan warga dan konfirmasikan waktunya.</p></header>
+@if (TempData["AdminMessage"] is string message) { <p role="status">@message</p> }
+<div class="admin-management__card admin-management__table-wrap"><table class="admin-management__table">
+<thead><tr><th>Warga</th><th>Jadwal (WIB)</th><th>Keperluan</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody>
+@foreach (var item in Model) {
+<tr><th scope="row">@(item.User.Resident?.Name ?? item.User.Username)</th><td>@item.Date.ToString("d MMM yyyy", CultureInfo.GetCultureInfo("id-ID")) @item.Time.ToString("HH:mm")</td><td class="gallery-description">@item.Purpose</td><td>@AppointmentStatus.Label(item.Status)</td><td>@if (item.Status is "pending" or "approved") { <a asp-action="UbahJanjiTemu" asp-route-id="@item.Id" class="admin-management__row-action">Tindak Lanjut</a> }</td></tr>
+}
+@if (Model.Count == 0) { <tr><td colspan="5">Belum ada pengajuan warga.</td></tr> }
+</tbody></table></div></section>

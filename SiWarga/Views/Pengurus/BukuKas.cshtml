@@ -1,0 +1,39 @@
+@model IReadOnlyList<SiWarga.Data.CashTransaction>
+@using System.Globalization
+@using SiWarga.Data
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Buku Kas";
+    var idCulture = CultureInfo.GetCultureInfo("id-ID");
+}
+<header class="admin-cash-intro">
+    <div><h1 class="resident-main__title">Buku Kas RT 02</h1><p>Catat semua pemasukan dan pengeluaran yang sudah diperiksa.</p></div>
+    <a class="admin-cash-add-button" asp-action="TambahTransaksiKas"><span aria-hidden="true">+</span> Tambah Transaksi</a>
+</header>
+@if (TempData["AdminMessage"] is string message) { <p role="status">@message</p> }
+<section class="admin-cash-panel" aria-label="Daftar transaksi buku kas">
+    <div class="admin-cash-tabs" role="group" aria-label="Filter jenis transaksi">
+        <button class="admin-cash-tab is-active" type="button" data-cash-filter="all" aria-pressed="true">Semua</button>
+        <button class="admin-cash-tab" type="button" data-cash-filter="income" aria-pressed="false">Pemasukan</button>
+        <button class="admin-cash-tab" type="button" data-cash-filter="expense" aria-pressed="false">Pengeluaran</button>
+    </div>
+    <div class="admin-cash-table-wrap">
+        <table class="admin-cash-table">
+            <thead><tr><th scope="col">Tanggal</th><th scope="col">Jenis</th><th scope="col">Kategori</th><th scope="col">Keterangan</th><th scope="col">Jumlah</th><th scope="col">Bukti</th></tr></thead>
+            <tbody data-cash-transaction-list>
+                @if (Model.Count == 0) { <tr><td colspan="6">Belum ada transaksi kas.</td></tr> }
+                @foreach (var transaction in Model)
+                {
+                    <tr data-cash-transaction-row data-cash-category="@transaction.Kind">
+                        <th scope="row" data-label="Tanggal">@transaction.Date.ToString("dd MMM yyyy", idCulture)</th>
+                        <td data-label="Jenis"><span class="admin-cash-category admin-cash-category--@transaction.Kind">@CashKind.Label(transaction.Kind)</span></td>
+                        <td data-label="Kategori">@transaction.Category</td>
+                        <td data-label="Keterangan">@transaction.Description</td>
+                        <td class="admin-cash-amount" data-label="Jumlah">@transaction.Amount.ToString("C2", idCulture)</td>
+                        <td data-label="Bukti">@if (transaction.ReceiptPath is not null) { <a asp-action="BuktiKas" asp-route-id="@transaction.Id">Lihat bukti</a> } else { <span>—</span> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

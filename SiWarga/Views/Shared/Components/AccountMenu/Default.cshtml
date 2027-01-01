@@ -1,0 +1,33 @@
+@model SiWarga.Services.AccountHeader
+@using SiWarga.Data
+<div class="resident-topbar__right account-tools" data-account-tools data-feed-url="@Url.Action("Feed", "Notifications")" data-read-url="@Url.Action("Read", "Notifications")">
+    <div hidden data-notification-token>@Html.AntiForgeryToken()</div>
+    <div class="resident-notifications">
+        <button class="resident-notification-toggle" type="button" aria-label="@(Model.Unread > 0 ? $"Notifikasi, {Model.Unread} belum dibaca" : "Notifikasi, tidak ada yang belum dibaca")" aria-expanded="false" aria-controls="account-notifications" data-live-notification-toggle>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            <span class="resident-notification-dot" data-unread-dot hidden="@(Model.Unread == 0)" aria-hidden="true"></span>
+        </button>
+        <section class="resident-notification-panel live-notification-panel" id="account-notifications" aria-labelledby="notification-heading" data-live-notification-panel hidden>
+            <header><strong id="notification-heading">Notifikasi</strong><span data-unread-count>@Model.Unread belum dibaca</span></header>
+            <p data-notification-status role="status">Buka panel untuk memuat notifikasi.</p>
+            <ul class="live-notification-list" data-notification-list></ul>
+            <footer><button type="button" data-notification-read-visible>Tandai yang tampil dibaca</button><a asp-controller="Notifications" asp-action="Index">Lihat semua</a></footer>
+        </section>
+    </div>
+    <div class="account-profile-menu">
+        <button class="resident-profile account-profile-toggle" type="button" aria-label="Menu akun @Model.DisplayName" aria-expanded="false" aria-controls="account-profile-links" data-profile-toggle>
+            <span class="resident-profile__avatar" aria-hidden="true">
+                @if (Model.PhotoPath is not null) { <img asp-append-version="false" src="@Url.Action("Avatar", "Account", new { v = Model.PhotoPath })" alt="" /> }
+                else { @Model.Initials }
+            </span>
+            <span class="resident-profile__copy"><strong>@Model.DisplayName</strong><span>@Model.Role</span></span>
+            <svg class="resident-profile__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" /></svg>
+        </button>
+        <div class="account-profile-links" id="account-profile-links" data-profile-links hidden>
+            <strong>@Model.Username</strong>
+            <a asp-controller="Account" asp-action="Pengaturan">Pengaturan akun</a>
+            @if (Model.Role is AccountRoles.Admin or AccountRoles.Superadmin) { <a asp-controller="Account" asp-action="Teknis">Pengaturan teknis</a> }
+            <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Keluar (Logout)</button></form>
+        </div>
+    </div>
+</div>

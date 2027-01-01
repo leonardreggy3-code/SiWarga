@@ -1,0 +1,9 @@
+@model SiWarga.Services.NotificationFeed
+@{ Layout = ViewData["StaffLayout"] is true ? "_AdminLayout" : "_ResidentLayout"; ViewData["Title"] = "Notifikasi"; }
+<section class="notification-archive"><h1 class="resident-main__title">Notifikasi</h1><p>@Model.Unread belum dibaca.</p>
+@if(Model.Items.Count == 0) { <p>Belum ada notifikasi.</p> }
+else {
+<form asp-action="ReadPage" method="post">@foreach(var id in Model.VisibleIds) { <input type="hidden" name="ids" value="@id" /> }<button class="inventory-action" type="submit">Tandai halaman ini dibaca</button></form>
+<ul class="notification-archive__list">@foreach(var item in Model.Items) { <li class="@(item.Read ? "is-read" : "is-unread")"><form asp-action="Open" method="post"><input type="hidden" name="id" value="@item.Id" /><button class="notification-record" type="submit"><strong>@item.Title</strong><span>@item.Message</span><time datetime="@item.CreatedAt.ToString("O")">@item.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm") WIB</time><span>@(item.Read ? "Sudah dibaca" : "Belum dibaca")</span></button></form></li> }</ul>
+@if(Model.Items.Count == 200) { <a asp-action="Index" asp-route-before="@Model.Items.Min(x => x.Id)">Notifikasi sebelumnya</a> }
+}</section>

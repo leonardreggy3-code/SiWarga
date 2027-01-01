@@ -1,0 +1,10 @@
+@model SiWarga.Data.InventoryItem
+@{ Layout = "_AdminLayout"; ViewData["Title"] = "Hapus Barang"; }
+<section class="admin-management">
+    <h1 class="resident-main__title">Hapus Barang</h1>
+    <form class="admin-management__card admin-management__form" asp-action="HapusInventaris" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="All" role="alert"></div>
+        <p>Hapus <strong>@Model.Name</strong> dari inventaris? Barang dengan riwayat peminjaman harus tetap disimpan; gunakan status tidak dapat dipinjam.</p>
+        <div class="admin-management__actions"><a asp-action="Inventaris" class="admin-management__button admin-management__button--outline">Batal</a><button class="admin-management__button" type="submit">Hapus Barang</button></div>
+    </form>
+</section>

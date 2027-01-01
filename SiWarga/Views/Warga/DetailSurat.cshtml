@@ -1,99 +1,35 @@
-@model SiWarga.Models.LetterRequestDetailViewModel
-@{
-    Layout = "_ResidentLayout";
-    ViewData["Title"] = "Detail Pengajuan Surat";
-}
-
-<header class="resident-request-detail-intro">
-    <h1 class="resident-main__title">Detail Pengajuan Surat</h1>
-    <p>Informasi lengkap pengajuan surat yang Anda ajukan.</p>
-</header>
-
-<section class="resident-request-detail-card" aria-labelledby="resident-request-letter-title">
+@model SiWarga.Data.LetterRequest
+@using SiWarga.Data
+@using System.Globalization
+@{ Layout = "_ResidentLayout"; ViewData["Title"] = "Detail Pengajuan Surat"; var culture = CultureInfo.GetCultureInfo("id-ID"); }
+<header class="resident-request-detail-intro"><h1 class="resident-main__title">Detail Pengajuan Surat</h1><p>Informasi pengajuan surat Anda.</p></header>
+@if (TempData["LetterMessage"] is string message) { <p role="status">@message</p> }
+<section class="resident-request-detail-card">
     <div class="resident-request-detail-card__heading">
-        <span class="resident-request-detail-card__icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" focusable="false"><path d="M7 3h12l7 7v19H7z" /><path d="M19 3v8h7M11 16h11m-11 5h11m-11 5h7" /></svg>
-        </span>
-        <div class="resident-request-detail-card__title">
-            <h2 id="resident-request-letter-title">@Model.Request.Type</h2>
-            <p>No. Pengajuan: @Model.ApplicationNumber</p>
-        </div>
-        <span class="resident-history-status-pill resident-history-status-pill--@Model.Request.StatusKey">@Model.Request.Status</span>
-    </div>
-
+        <span class="resident-request-detail-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7m-7 4h7" /></svg></span>
+        <div class="resident-request-detail-card__title"><h2>@Model.LetterType.Name</h2><p>No. Pengajuan: @Model.Id</p></div>
+        <span class="resident-history-status-pill resident-history-status-pill--@Model.Status">@LetterStatus.Label(Model.Status)</span></div>
     <dl class="resident-request-detail-facts">
-        <div>
-            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z" /></svg>Tanggal Pengajuan</dt>
-            <dd>@Model.Request.SubmittedDate</dd>
-        </div>
-        <div>
-            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7m-7 4h7" /></svg>Jenis Surat</dt>
-            <dd>@Model.Request.Type</dd>
-        </div>
-        <div>
-            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 20h18L12 3Z" /><path d="M12 9v5m0 3h.01" /></svg>Status</dt>
-            <dd><span class="resident-history-status-pill resident-history-status-pill--@Model.Request.StatusKey">@Model.Request.Status</span></dd>
-        </div>
-        <div>
-            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z" /><path d="M8 9h8m-8 4h6" /></svg>Catatan Admin</dt>
-            <dd>@Model.AdminNote</dd>
-        </div>
+        <div><dt>Tanggal Pengajuan</dt><dd>@Model.SubmittedAt.ToString("dd MMM yyyy HH:mm", culture) WIB</dd></div>
+        <div><dt>Keperluan</dt><dd>@Model.Purpose</dd></div>
+        <div><dt>Nomor Surat</dt><dd>@(Model.LetterNumber ?? "Belum tersedia")</dd></div>
+        <div><dt>Status</dt><dd>@LetterStatus.Label(Model.Status)</dd></div>
     </dl>
 </section>
-
-<section class="resident-request-detail-card resident-request-documents" aria-labelledby="resident-request-documents-title">
-    <h2 id="resident-request-documents-title">Berkas Persyaratan</h2>
+@if (Model.Status == LetterStatus.Approved) {
+    <section class="resident-request-detail-card letter-pdf-panel">
+        <h2>Surat Terbit</h2>
+        @if (ViewData["PdfAvailable"] is true) {
+            <p>Surat Anda telah disetujui. Unduh PDF untuk disimpan atau dicetak.</p>
+            <a class="letter-pdf-download" asp-action="SuratPdf" asp-route-id="@Model.Id">Unduh Surat PDF</a>
+            <p>Surat perlu ditandatangani Ketua RT setelah dicetak.</p>
+        } else { <p>PDF untuk surat ini belum diterbitkan. Hubungi pengurus RT.</p> }
+    </section>
+}
+<section class="resident-request-detail-card"><h2>Dokumen Pendukung</h2>
+    @if (Model.Documents.Count == 0) { <p>Tidak ada dokumen pendukung.</p> }
     <ul class="resident-request-document-list">
-        @foreach (var document in Model.Documents)
-        {
-            <li class="resident-request-document-row">
-                <span class="resident-request-document-row__file @(document.StatusKey == "revision" ? "is-needs-revision" : string.Empty)">
-                    @if (document.StatusKey == "revision")
-                    {
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2L12 3Z" /><path d="M12 9v5m0 3h.01" /></svg>
-                    }
-                    else
-                    {
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg>
-                    }
-                    <span>@document.Name (@document.Size)</span>
-                </span>
-                <span class="resident-request-document-status resident-request-document-status--@document.StatusKey">
-                    @if (document.StatusKey == "revision")
-                    {
-                        <span aria-hidden="true">!</span>
-                    }
-                    else
-                    {
-                        <span aria-hidden="true">✓</span>
-                    }
-                    @document.Status
-                </span>
-            </li>
-        }
+        @foreach (var document in Model.Documents) { <li><a asp-action="DokumenSurat" asp-route-id="@document.Id">@document.FileName</a></li> }
     </ul>
-    @if (Model.Request.StatusKey == "revision")
-    {
-        <div class="resident-request-revision-upload">
-            <input class="visually-hidden" id="resident-revision-file" type="file" accept=".pdf,.jpg,.jpeg,.png" data-revision-file />
-            <label class="resident-request-revision-upload__button" for="resident-revision-file">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" /></svg>
-                Unggah Perbaikan
-            </label>
-            <span class="resident-request-revision-upload__feedback" data-revision-feedback aria-live="polite"></span>
-        </div>
-    }
 </section>
-
-<section class="resident-request-detail-card resident-request-status-history" aria-labelledby="resident-request-status-history-title">
-    <h2 id="resident-request-status-history-title">Riwayat Perubahan Status</h2>
-    <ol class="resident-request-status-events">
-        @foreach (var statusEvent in Model.StatusEvents)
-        {
-            <li class="resident-request-status-event @(statusEvent.StatusKey == "revision" ? "is-revision" : string.Empty)">
-                <time>@statusEvent.Timestamp</time>
-                <p>@statusEvent.Description</p>
-            </li>
-        }
-    </ol>
-</section>
+<a class="resident-history-detail" asp-action="RiwayatSurat">Kembali ke Riwayat</a>

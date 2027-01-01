@@ -1,111 +1,32 @@
-@model SiWarga.Models.ResidentInventoryViewModel
-@{
-    Layout = "_ResidentLayout";
-    ViewData["Title"] = "Inventaris & Peminjaman";
-    var selectedItem = Model.Items.First(item => item.Id == Model.SelectedItemId);
+@model ResidentInventoryPage
+@using SiWarga.Data
+@{ Layout = "_ResidentLayout"; ViewData["Title"] = "Inventaris & Peminjaman"; }
+<header class="resident-inventory-intro"><h1 class="resident-main__title">Inventaris &amp; Peminjaman</h1><p>Cek barang RT yang tersedia, ajukan peminjaman, dan pantau riwayat Anda.</p></header>
+@if (TempData["InventoryMessage"] is string message) { <p class="inventory-message" role="status">@message</p> }
+<div class="resident-inventory-layout">
+<section class="resident-inventory-panel"><header class="resident-inventory-panel__header"><h2>Daftar Inventaris</h2></header>
+<form asp-action="Inventaris" method="get" class="inventory-search"><label for="search">Cari barang</label><input id="search" name="search" value="@Model.Search" type="search" maxlength="100" /><button type="submit">Cari</button><a asp-action="Inventaris">Semua</a></form>
+<div class="resident-inventory-table-wrap"><table class="resident-inventory-table"><thead><tr><th>Barang</th><th>Jumlah total</th><th>Siap dipinjam</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+@foreach (var entry in Model.Items) {
+<tr data-item-id="@entry.Item.Id"><th scope="row" data-label="Barang">@entry.Item.Name @if(entry.Item.Description is not null){<small class="inventory-description">@entry.Item.Description</small>}</th><td data-label="Jumlah">@entry.Item.Quantity</td><td data-label="Tersedia" data-available="@entry.Available">@entry.Available</td><td data-label="Status">@(entry.Item.Status == "unavailable" ? "Tidak dapat dipinjam" : entry.Available == 0 ? "Stok habis" : "Tersedia")</td><td data-label="Aksi">@if(entry.Available > 0) { <a class="resident-inventory-select" asp-action="Inventaris" asp-route-itemId="@entry.Item.Id" asp-fragment="form-peminjaman">Pilih</a> } else { <span>—</span> }</td></tr>
 }
-
-<header class="resident-inventory-intro">
-    <h1 class="resident-main__title">Inventaris &amp; Peminjaman</h1>
-    <p>Cek stok barang milik RT 02 dan ajukan peminjaman kepada pengurus.</p>
-</header>
-
-<div class="resident-inventory-layout" data-inventory-page>
-    <section class="resident-inventory-panel resident-inventory-list-panel" aria-labelledby="resident-inventory-list-title">
-        <header class="resident-inventory-panel__header">
-            <h2 id="resident-inventory-list-title">Daftar Inventaris</h2>
-            <p>Pilih barang yang tersedia untuk dipinjam.</p>
-        </header>
-
-        <label class="resident-inventory-search" for="resident-inventory-search-input">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-            <input id="resident-inventory-search-input" type="search" placeholder="Cari nama barang" autocomplete="off" data-inventory-search />
-        </label>
-
-        <div class="resident-inventory-table-wrap">
-            <table class="resident-inventory-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Barang</th>
-                        <th scope="col">Jumlah</th>
-                        <th scope="col">Siap dipinjam</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody data-inventory-list>
-                    @foreach (var item in Model.Items)
-                    {
-                        var isSelected = item.Id == Model.SelectedItemId;
-                        var isAvailable = item.AvailableQuantity > 0;
-                        <tr data-inventory-row
-                            data-inventory-name="@item.Name"
-                            data-inventory-id="@item.Id"
-                            data-inventory-stock="@item.AvailableQuantity">
-                            <th scope="row" data-label="Barang">@item.Name</th>
-                            <td data-label="Jumlah">@item.Quantity @item.Unit</td>
-                            <td data-label="Siap dipinjam">@item.AvailableQuantity @item.Unit</td>
-                            <td data-label="Status"><span class="resident-inventory-status resident-inventory-status--@item.StatusKey">@item.Status</span></td>
-                            <td data-label="Aksi">
-                                <button class="resident-inventory-select @(isSelected ? "is-selected" : string.Empty)"
-                                        type="button"
-                                        data-inventory-select
-                                        data-item-id="@item.Id"
-                                        data-item-name="@item.Name"
-                                        data-item-stock="@item.AvailableQuantity"
-                                        data-item-unit="@item.Unit"
-                                        aria-pressed="@(isSelected ? "true" : "false")"
-                                        aria-label="Pilih @item.Name"
-                                        disabled="@(!isAvailable)">
-                                    Pilih
-                                </button>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <p class="resident-inventory-no-results" data-inventory-empty hidden>Tidak ada barang yang cocok dengan pencarian.</p>
-        </div>
-        <p class="resident-inventory-count" data-inventory-count>Menampilkan @Model.Items.Count barang</p>
-    </section>
-
-    <section class="resident-inventory-panel resident-inventory-loan-panel" aria-labelledby="resident-inventory-loan-title">
-        <header class="resident-inventory-panel__header">
-            <h2 id="resident-inventory-loan-title">Formulir Peminjaman</h2>
-            <p>Lengkapi detail barang dan jadwal pinjam.</p>
-        </header>
-
-        <form class="resident-inventory-loan-form" data-inventory-loan-form>
-            <div class="resident-inventory-field">
-                <label for="resident-loan-item">Barang dipilih</label>
-                <input id="resident-loan-item" type="text" value="@selectedItem.Name" readonly data-inventory-selected-name />
-                <input type="hidden" value="@selectedItem.Id" data-inventory-selected-id />
-            </div>
-            <div class="resident-inventory-field">
-                <label for="resident-loan-quantity">Jumlah</label>
-                <input id="resident-loan-quantity" type="number" min="1" max="@selectedItem.AvailableQuantity" step="1" placeholder="Masukkan jumlah" required data-inventory-quantity />
-                <small data-inventory-stock-note>Stok tersedia @selectedItem.AvailableQuantity @selectedItem.Unit</small>
-            </div>
-            <div class="resident-inventory-date-grid">
-                <div class="resident-inventory-field">
-                    <label for="resident-loan-start">Tanggal pinjam</label>
-                    <input id="resident-loan-start" type="date" required data-inventory-start />
-                </div>
-                <div class="resident-inventory-field">
-                    <label for="resident-loan-return">Tanggal kembali</label>
-                    <input id="resident-loan-return" type="date" required data-inventory-return />
-                </div>
-            </div>
-            <div class="resident-inventory-field">
-                <label for="resident-loan-purpose">Keperluan</label>
-                <textarea id="resident-loan-purpose" rows="3" placeholder="Tulis keperluan peminjaman" required data-inventory-purpose></textarea>
-            </div>
-            <p class="resident-inventory-notice">Pengajuan dikirim ke Admin RT untuk ditinjau sebelum pengambilan.</p>
-            <p class="resident-inventory-feedback" data-inventory-feedback role="status" hidden></p>
-            <div class="resident-inventory-actions">
-                <button class="resident-inventory-cancel" type="button" data-inventory-reset>Batal</button>
-                <button class="resident-inventory-submit" type="submit">Ajukan Peminjaman</button>
-            </div>
-        </form>
-    </section>
-</div>
+</tbody></table></div>@if(Model.Items.Count == 0) { <p class="inventory-empty">Belum ada barang yang cocok.</p> }
+</section>
+<section id="form-peminjaman" class="resident-inventory-panel"><header class="resident-inventory-panel__header"><h2>Formulir Peminjaman</h2><p>Pengajuan menunggu persetujuan pengurus sebelum pengambilan.</p></header>
+<form asp-action="AjukanPeminjaman" method="post" class="resident-inventory-loan-form">
+<div asp-validation-summary="All" role="alert"></div>
+<div class="resident-inventory-field"><label for="ItemId">Barang</label><select id="ItemId" name="ItemId" required><option value="">Pilih barang</option>@foreach(var entry in Model.Items.Where(x => x.Available > 0)) { <option value="@entry.Item.Id" selected="@(entry.Item.Id == Model.Form.ItemId)">@entry.Item.Name (tersedia @entry.Available)</option> }</select></div>
+<div class="resident-inventory-field"><label for="Quantity">Jumlah pinjam</label><input id="Quantity" name="Quantity" type="number" min="1" step="1" value="@Model.Form.Quantity" required /></div>
+<div class="resident-inventory-field"><label for="BorrowDate">Tanggal pinjam (WIB)</label><input id="BorrowDate" name="BorrowDate" type="date" min="@InventoryStatus.Today.ToString("yyyy-MM-dd")" value="@Model.Form.BorrowDate?.ToString("yyyy-MM-dd")" required /></div>
+<p class="resident-inventory-notice">Barang yang disetujui langsung ditahan untuk Anda hingga pengembalian diperiksa pengurus. Hubungi pengurus untuk pengaturan waktu pengambilan.</p>
+<button class="resident-inventory-submit" type="submit" disabled="@(!Model.Items.Any(x => x.Available > 0))">Ajukan Peminjaman</button>
+</form></section></div>
+<section class="resident-inventory-panel inventory-history"><header class="resident-inventory-panel__header"><h2>Riwayat peminjaman saya</h2></header>
+@if(Model.Loans.Count == 0) { <p class="inventory-empty">Belum ada pengajuan peminjaman.</p> }
+@foreach(var loan in Model.Loans) {
+<article class="inventory-history-item" data-loan-id="@loan.Id"><h3>@loan.Item.Name · @loan.Quantity barang</h3><p>Tanggal pinjam: @loan.BorrowDate.ToString("dd/MM/yyyy")</p><p><strong>@InventoryStatus.LoanLabel(loan.Status)</strong></p>@if(loan.ReturnDate is not null){<p>Dikembalikan: @loan.ReturnDate.Value.ToString("dd/MM/yyyy")</p>}
+@if(loan.Status == "pending") { <form asp-action="KonfirmasiPeminjaman" method="post" class="inventory-actions"><input name="id" type="hidden" value="@loan.Id" /><button name="decision" value="cancel" type="submit">Batalkan Pengajuan</button></form> }
+@if(loan.Status == "active" && loan.BorrowDate <= InventoryStatus.Today) { <form asp-action="KonfirmasiPeminjaman" method="post" class="inventory-actions"><input name="id" type="hidden" value="@loan.Id" /><label><input type="checkbox" name="confirmed" value="true" required /> Seluruh barang sudah saya kembalikan</label><button name="decision" value="return" type="submit">Laporkan Pengembalian</button></form> }
+</article>
+}
+</section>

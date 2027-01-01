@@ -2,7 +2,7 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var dashboardActive = currentAction == "Dashboard";
     var letterRequestActive = currentAction is "PengajuanSurat" or "FormulirSurat";
-    var letterHistoryActive = currentAction == "RiwayatSurat";
+    var letterHistoryActive = currentAction is "RiwayatSurat" or "DetailSurat";
     var appointmentActive = currentAction == "JanjiTemu";
     var aidAndResidentsActive = currentAction == "Bansos";
     var mapAndGalleryActive = currentAction == "DenahGaleri";
@@ -16,6 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | SiWarga</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (currentAction == "SapaPakRt") { <link rel="stylesheet" href="~/css/sapa-chat.css" asp-append-version="true" /> }
 </head>
 <body class="resident-dashboard-page">
     <a class="skip-link" href="#dashboard-content">Lewati ke konten</a>
@@ -35,31 +36,7 @@
                 </svg>
             </button>
 
-            <div class="resident-topbar__right">
-                <div class="resident-notifications">
-                    <button class="resident-notification-toggle" type="button" aria-label="Buka notifikasi" aria-expanded="false" aria-controls="resident-notification-panel" data-notification-toggle>
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-                        </svg>
-                        <span class="resident-notification-dot" aria-hidden="true"></span>
-                    </button>
-                    <div class="resident-notification-panel" id="resident-notification-panel" role="status" hidden>
-                        <strong>Notifikasi terbaru</strong>
-                        <p>Pengumuman pertemuan warga telah ditambahkan.</p>
-                        <time datetime="2026-11-12">12 November 2026</time>
-                    </div>
-                </div>
-                <div class="resident-profile" aria-label="Afzal Mawla Ustara, Warga">
-                    <span class="resident-profile__avatar" aria-hidden="true">AM</span>
-                    <span class="resident-profile__copy">
-                        <strong>Afzal Mawla Ustara</strong>
-                        <span>Warga</span>
-                    </span>
-                    <svg class="resident-profile__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                        <path d="m4 6 4 4 4-4" />
-                    </svg>
-                </div>
-            </div>
+            @await Component.InvokeAsync("AccountMenu")
         </header>
 
         <div class="resident-dashboard__layout">
@@ -77,6 +54,10 @@
                     <a class="resident-sidebar__item @(letterHistoryActive ? "is-active" : string.Empty)" asp-controller="Warga" asp-action="RiwayatSurat" aria-current="@(letterHistoryActive ? "page" : null)" title="Riwayat Surat">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 4v4h4m5-1v5l3 2" /></svg>
                         <span class="resident-sidebar__label">Riwayat Surat</span>
+                    </a>
+                    <a class="resident-sidebar__item @(currentAction == "SapaPakRt" ? "is-active" : string.Empty)" asp-controller="Warga" asp-action="SapaPakRt" aria-current="@(currentAction == "SapaPakRt" ? "page" : null)" title="Sapa Pak RT">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a9 9 0 0 1 18 0Z" /><path d="M7 10h10M7 14h6" /></svg>
+                        <span class="resident-sidebar__label">Sapa Pak RT</span>
                     </a>
                     <a class="resident-sidebar__item @(appointmentActive ? "is-active" : string.Empty)" asp-controller="Warga" asp-action="JanjiTemu" aria-current="@(appointmentActive ? "page" : null)" title="Janji Temu">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4m8-4v4M4 10h16m-11 4h2v2H9z" /></svg>
@@ -112,10 +93,14 @@
             <p id="resident-logout-description">Keluar dari dashboard warga dan kembali ke halaman beranda?</p>
             <div class="resident-logout-dialog__actions">
                 <button class="resident-logout-dialog__cancel" type="button" data-logout-cancel>Batal</button>
-                <button class="resident-logout-dialog__confirm" type="button" data-logout-confirm>Logout</button>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="resident-logout-dialog__confirm" type="submit">Logout</button>
+                </form>
             </div>
         </div>
     </dialog>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/account-tools.js" asp-append-version="true" defer></script>
+    @if (currentAction == "SapaPakRt") { <script src="~/js/sapa-chat.js" asp-append-version="true" defer></script> }
 </body>
 </html>

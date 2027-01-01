@@ -1,0 +1,92 @@
+@model AdminPublicationsViewModel
+@{
+    Layout = "_AdminLayout";
+    var title = Model.IsGallery ? "Kelola Dokumentasi" : "Kelola Pengumuman";
+    var itemLabel = Model.IsGallery ? "Dokumentasi" : "Pengumuman";
+    var descriptionLabel = Model.IsGallery ? "Keterangan Foto" : "Isi Pengumuman";
+    var sample = new AdminPublication("", "", DateOnly.FromDateTime(DateTime.Today), "", false);
+    ViewData["Title"] = itemLabel;
+    ViewData["IsGallery"] = Model.IsGallery;
+}
+
+<section class="admin-management admin-operations" data-admin-publications data-publication-kind="@itemLabel">
+    <header class="admin-dashboard-intro admin-management__heading">
+        <div>
+            <h1 class="resident-main__title">@title</h1>
+            @if (Model.IsGallery)
+            {
+                <p>Siapkan foto kegiatan dan pilih dokumentasi untuk galeri warga.</p>
+            }
+            else
+            {
+                <p>Siapkan informasi kegiatan dan layanan yang akan dibagikan kepada warga.</p>
+            }
+        </div>
+        <button type="button" class="admin-management__button" data-publication-add aria-haspopup="dialog" aria-controls="publication-editor">+ Tambah @itemLabel</button>
+    </header>
+
+    <div class="admin-management__toolbar admin-management__toolbar--inline">
+        <label class="admin-management__search">
+            <span class="visually-hidden">Cari judul atau kategori</span>
+            <input type="search" placeholder="Cari judul atau kategori..." data-publication-search />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+        </label>
+        <label>
+            <span class="visually-hidden">Status publikasi</span>
+            <select data-publication-filter>
+                <option value="all">Semua Status</option>
+                <option value="draft">Draf</option>
+                <option value="published">Terbit</option>
+            </select>
+        </label>
+    </div>
+
+    <p class="admin-management__feedback" data-publication-feedback role="status"></p>
+    <div class="admin-operations__publication-grid" data-publication-list>
+        @foreach (var item in Model.Items)
+        {
+            <partial name="_AdminPublicationCard" model="item" />
+        }
+    </div>
+    <p class="admin-management__empty" data-publication-empty hidden>Tidak ada @itemLabel.ToLowerInvariant() yang cocok.</p>
+
+    <p class="admin-dashboard-preview-note">Pratinjau publikasi. Konten dan foto hanya terlihat di halaman ini selama sesi.</p>
+
+    <template data-publication-template>
+        <partial name="_AdminPublicationCard" model="sample" />
+    </template>
+
+    <dialog id="publication-editor" class="admin-management__dialog" data-publication-dialog aria-labelledby="publication-editor-title">
+        <!form class="admin-management__form" method="dialog" data-publication-form>
+            <h2 id="publication-editor-title" data-publication-editor-title>Tambah @itemLabel</h2>
+            <label class="admin-management__field"><span>Judul</span><input name="title" type="text" required maxlength="100" /></label>
+            <div class="admin-operations__field-grid">
+                <label class="admin-management__field">
+                    <span>Kategori</span>
+                    <select name="category" required>
+                        <option value="Kegiatan">Kegiatan</option><option value="Rapat">Rapat</option>
+                        @if (!Model.IsGallery)
+                        {
+                            <option value="Layanan">Layanan</option>
+                        }
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </label>
+                <label class="admin-management__field"><span>Tanggal</span><input name="date" type="date" value="@sample.Date.ToString("yyyy-MM-dd")" required /></label>
+            </div>
+            <label class="admin-management__field"><span>@descriptionLabel</span><textarea name="description" maxlength="600" required></textarea></label>
+            @if (Model.IsGallery)
+            {
+                <label class="admin-management__field">
+                    <span>Foto</span>
+                    <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="publication-photo-hint" />
+                    <small id="publication-photo-hint">JPG, PNG, atau WebP. Maksimal 5 MB. Pilih foto sebelum menerbitkan.</small>
+                </label>
+            }
+            <div class="admin-management__actions">
+                <button type="button" class="admin-management__button admin-management__button--outline" data-publication-cancel>Batal</button>
+                <button type="submit" class="admin-management__button" disabled>Simpan Pratinjau</button>
+            </div>
+        </!form>
+    </dialog>
+</section>
